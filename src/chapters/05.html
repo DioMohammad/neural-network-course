@@ -1,0 +1,62 @@
+<header class="chapter-head"><span class="eyebrow">Chapter 05 · Mathematical toolkit</span><h2>Vector spaces and linear transformations</h2><p>The algebra behind network architecture, associative memory, eigenstructure and optimization.</p></header>
+<div class="objectives"><h3>Learning outcomes</h3><ul><li>Identify a vector space, basis, dimension and independence.</li><li>Compute inner products, norms, Gram–Schmidt bases and expansions.</li><li>Represent linear transformations in different bases, calculate eigenvalues and diagonalize matrices.</li></ul></div>
+<h3>5.1 · A vector is more than an arrow</h3>
+<p>A vector space V over the real numbers is a set closed under vector addition and scalar multiplication, with the usual algebraic axioms (addition associative and commutative, a zero vector, additive inverses, and distributive and compatible scalar multiplication with a multiplicative identity). Vectors may be ordinary tuples, matrices, polynomials, or functions. A subspace must contain zero and be closed under linear combinations.</p>
+<div class="example"><h4>Worked example · Is this a subspace?</h4><p>All vectors \((x,y)\) satisfying \(y=2x\) form a subspace: every combination remains on the line, and (0,0) belongs to it. In contrast, \(y=2x+1\) excludes zero and is not a vector subspace (it is affine).</p></div>
+<h3>5.2 · Span, independence, basis and dimension</h3>
+<p>The span of a set of vectors is the set of all linear combinations. A set is linearly independent if the only coefficients satisfying the equation below are zeros. A basis is a linearly independent set spanning the space, and the number of its vectors is the dimension.</p>
+$$c_1\mathbf v_1+\cdots+c_n\mathbf v_n=\mathbf 0\quad\Rightarrow\quad c_1=\cdots=c_n=0.$$
+<p>Example: [1,2] and [2,4] are dependent because the second is twice the first, so they span a line. [1,2] and [2,1] are independent since their determinant is −3. They form a basis for the two-dimensional plane.</p>
+<p>The rank of a matrix is the dimension of its column (equivalently row) space. A square matrix is invertible exactly when it has full rank. The null space contains all vectors mapped to zero.</p>
+<h3>5.3 · Inner product, norm, angle and orthogonality</h3>
+$$\langle \mathbf x,\mathbf y\rangle=\mathbf x^T\mathbf y=\sum_i x_i y_i,\qquad \|\mathbf x\|=\sqrt{\mathbf x^T\mathbf x}.$$
+$$\cos\theta=\frac{\mathbf x^T\mathbf y}{\|\mathbf x\|\|\mathbf y\|}\quad(\mathbf x,\mathbf y\ne0),\qquad |\mathbf x^T\mathbf y|\le\|\mathbf x\|\|\mathbf y\|.$$
+<p>A real inner product is symmetric, bilinear and positive definite. The Cauchy–Schwarz inequality bounds its magnitude. For functions an inner product can be an integral, e.g. \(\langle f,g\rangle=\int_a^b f(t)g(t)dt\). Orthogonal vectors have zero inner product; orthonormal vectors are orthogonal with unit norm. Nonzero mutually orthogonal members are necessarily independent, but independent vectors need not be orthogonal.</p>
+<div class="example"><h4>Worked example · Angle and projection</h4>
+$$\mathbf u=\begin{bmatrix}2\\1\end{bmatrix},\quad\mathbf v=\begin{bmatrix}1\\2\end{bmatrix},\quad\mathbf u^T\mathbf v=4,\quad\|\mathbf u\|=\|\mathbf v\|=\sqrt5$$
+$$\theta=\cos^{-1}(4/5)\approx36.87^\circ,\quad\operatorname{proj}_{\mathbf u}\mathbf v=\frac{\mathbf u^T\mathbf v}{\mathbf u^T\mathbf u}\mathbf u=\begin{bmatrix}1.6\\0.8\end{bmatrix}$$
+<p>The difference \(\mathbf v-\operatorname{proj}_{\mathbf u}\mathbf v=[-0.6,1.2]^T\) is orthogonal to u, since −1.2 + 1.2 = 0.</p></div>
+<figure><img src="assets/figures/projection.png" alt="Vector v decomposed into projection along u and orthogonal residual, with arrows labeled"><figcaption>Projection isolates the component of a vector along a chosen direction; the remaining component is perpendicular.</figcaption></figure>
+<h3>5.4 · Gram–Schmidt orthogonalization</h3>
+<p>Given independent vectors \(\mathbf y_1,\ldots,\mathbf y_n\), construct an orthogonal basis spanning the same space:</p>
+$$\mathbf v_1=\mathbf y_1,\quad \mathbf v_k=\mathbf y_k-\sum_{j=1}^{k-1}\frac{\mathbf v_j^T\mathbf y_k}{\mathbf v_j^T\mathbf v_j}\mathbf v_j,\qquad \mathbf q_k=\frac{\mathbf v_k}{\|\mathbf v_k\|}.$$
+<div class="example"><h4>Worked example · Find an orthonormal basis</h4><p>Use \(y_1=[1,1]^T,\ y_2=[2,0]^T\).</p>$$\mathbf v_1=\begin{bmatrix}1\\1\end{bmatrix},\quad\mathbf v_2=\begin{bmatrix}2\\0\end{bmatrix}-\frac{2}{2}\begin{bmatrix}1\\1\end{bmatrix}=\begin{bmatrix}1\\-1\end{bmatrix}$$
+$$\mathbf q_1=\frac1{\sqrt2}\begin{bmatrix}1\\1\end{bmatrix},\quad \mathbf q_2=\frac1{\sqrt2}\begin{bmatrix}1\\-1\end{bmatrix},\quad\mathbf Q^T\mathbf Q=\mathbf I.$$
+<p>Each new direction removes the contributions of previous directions. If the remaining vector becomes zero, the original set was dependent. Numerical QR decomposition is often preferable to classical Gram–Schmidt for poorly conditioned data.</p></div>
+<h3>5.5 · Vector expansion and reciprocal bases</h3>
+<p>Coordinates depend on the chosen basis. Stack basis vectors in a matrix B. For orthogonal bases, the coefficients follow from inner products; for general independent square bases, solve a linear system.</p>
+$$\mathbf x=\mathbf B\mathbf c,\qquad c_i=\frac{\mathbf v_i^T\mathbf x}{\|\mathbf v_i\|^2}\quad\text{(orthogonal basis)},\qquad \mathbf c=\mathbf B^{-1}\mathbf x.$$
+<p>Reciprocal basis vectors \(\mathbf r_i\) satisfy \(\mathbf r_i^T\mathbf v_j=\delta_{ij}\), where the Kronecker delta is one when i=j and zero otherwise. For a square basis, the reciprocal matrix is \( \mathbf D=\mathbf B^{-T}\), and \(\mathbf c=\mathbf D^T\mathbf x\).</p>
+<div class="example"><h4>Worked example · Non-orthogonal basis</h4>
+$$\mathbf B=\begin{bmatrix}1&1\\0&1\end{bmatrix},\quad\mathbf x=\begin{bmatrix}5\\2\end{bmatrix},\quad\mathbf c=\begin{bmatrix}1&-1\\0&1\end{bmatrix}\begin{bmatrix}5\\2\end{bmatrix}=\begin{bmatrix}3\\2\end{bmatrix}.$$
+<p>Reciprocal vectors are [1,−1] and [0,1]. Their inner products with x give 3 and 2. Verify: \(3[1,0]^T+2[1,1]^T=[5,2]^T\).</p></div>
+<h3>5.6 · Linear transformations and matrix representation</h3>
+<p>A transformation T is linear if it preserves vector addition and scalar multiplication:</p>
+$$T(\alpha\mathbf u+\beta\mathbf v)=\alpha T(\mathbf u)+\beta T(\mathbf v).$$
+<p>Every such map between finite-dimensional real coordinate spaces is represented by a matrix A. Its jth column is the coordinate representation of the image of the jth basis vector. Adding a nonzero bias makes an affine map, not a linear map, because it does not send zero to zero.</p>
+<div class="example"><h4>Worked example · Build a matrix from images of basis vectors</h4><p>If T([1,0])=[2,1] and T([0,1])=[−1,3], then</p>
+$$\mathbf A=\begin{bmatrix}2&-1\\1&3\end{bmatrix},\quad T\begin{pmatrix}4\\2\end{pmatrix}=\mathbf A\begin{bmatrix}4\\2\end{bmatrix}=\begin{bmatrix}6\\10\end{bmatrix}.$$
+<p>Matrix multiplication represents composition, in reverse order of application: applying A then B gives BA. The image of a polynomial or function can also be represented by a coordinate matrix once bases are chosen. For example differentiation on the basis (1, x, x²) has columns (0,0,0), (1,0,0), (0,2,0).</p></div>
+<h3>5.7 · Changing the domain and range bases</h3>
+<p>Let T have old coordinate matrix A. Let the columns of \(B_t\) and \(B_w\) represent new bases of the domain and range in their old coordinates. The old and new representations satisfy \(x=B_tx'\) and \(y=B_wy'\). Substitution gives</p>
+$$\boxed{\mathbf A'=\mathbf B_w^{-1}\mathbf A\mathbf B_t}.$$
+<p>If domain and range use the same basis change, this is a similarity transformation.</p>
+<div class="example"><h4>Worked example · Similarity transform</h4>
+$$\mathbf A=\begin{bmatrix}3&1\\1&3\end{bmatrix},\qquad \mathbf B=\begin{bmatrix}1&1\\1&-1\end{bmatrix}.$$
+<p>The basis columns are eigenvectors with eigenvalues 4 and 2. Thus \(B^{-1}AB=\operatorname{diag}(4,2)\). The underlying transformation did not change; its representation became simpler.</p></div>
+<h3>5.8 · Eigenvalues and eigenvectors</h3>
+$$\mathbf A\mathbf v=\lambda\mathbf v,\qquad\mathbf v\ne0,\qquad\det(\mathbf A-\lambda\mathbf I)=0.$$
+<p>Eigenvectors are directions scaled by A. A negative eigenvalue reverses direction; a zero eigenvalue collapses that direction. Complex eigenvalues may appear for real matrices. A 90° planar rotation has eigenvalues ±i and no real eigenvector. The characteristic polynomial counts eigenvalues with algebraic multiplicity, but there need not be n independent eigenvectors.</p>
+<div class="example"><h4>Worked example · Compute and verify eigenpairs</h4>
+$$\mathbf A=\begin{bmatrix}3&1\\1&3\end{bmatrix},\quad\det(\mathbf A-\lambda I)=(3-\lambda)^2-1=0$$
+$$\lambda_1=4,\ \mathbf v_1=[1,1]^T;\qquad\lambda_2=2,\ \mathbf v_2=[1,-1]^T$$
+<p>Verify \(A[1,1]^T=[4,4]^T\), and \(A[1,-1]^T=[2,-2]^T\). If a matrix has n independent eigenvectors, it is diagonalizable: \(A=B\Lambda B^{-1}\). Distinct eigenvalues guarantee independence, but are not necessary for diagonalizability. Every real symmetric matrix has an orthonormal eigenbasis and real eigenvalues.</p></div>
+<h3>5.9 · Connection to learning</h3>
+<p>Eigenstructure explains how repeated linear transforms amplify or decay directions. For \(a_{k+1}=Aa_k\), a sufficient and necessary condition for all initial states to converge to zero is spectral radius \(\rho(A)<1\). For optimization, Hessian eigenvalues determine curvature; for associative memory, correlations reflect whether columns are orthogonal. Singular-value decomposition (SVD), \(A=U\Sigma V^T\), helps compute a stable pseudoinverse for rectangular or rank-deficient matrices.</p>
+<div class="code-card"><h4>Python · Verify basis change and eigenpairs</h4><pre><code>import numpy as np
+A = np.array([[3., 1.], [1., 3.]])
+lam, Q = np.linalg.eigh(A)  # real symmetric
+print(lam)                 # [2. 4.]
+print(Q.T @ A @ Q)
+print(np.allclose(A, Q @ np.diag(lam) @ Q.T))</code></pre></div>
+<div class="practice"><h4>Practice</h4><details><summary>1. Are [1,2] and [2,−1] orthonormal?</summary><p>They are orthogonal (2−2=0) but each has norm √5. Dividing each by √5 gives an orthonormal basis.</p></details><details><summary>2. Express [4,2] in the basis [1,1] and [1,−1].</summary><p>Coefficients are (4+2)/2=3 and (4−2)/2=1; check that 3[1,1]+[1,−1]=[4,2].</p></details><details><summary>3. Find the eigenvalues of [[2,1],[0,2]]. Is it diagonalizable?</summary><p>Eigenvalue 2 has algebraic multiplicity two, but solving (A−2I)v=0 forces v₂=0, giving just one independent eigenvector. It is not diagonalizable.</p></details></div>

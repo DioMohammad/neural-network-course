@@ -1,0 +1,101 @@
+<header class="chapter-head"><span class="eyebrow">Chapter 08 · Performance learning</span><h2>ADALINE and Widrow–Hoff learning</h2><p>Connect linear algebra, quadratic optimization and adaptive filtering through the Least Mean Squares algorithm.</p></header>
+<div class="objectives"><h3>Learning outcomes</h3><ul><li>Distinguish ADALINE from a perceptron and calculate squared-error metrics.</li><li>Derive the analytical minimum-MSE solution and the LMS update.</li><li>Evaluate the learning-rate condition and implement adaptive noise and echo cancellation.</li></ul></div>
+<h3>8.1 · ADALINE: Adaptive Linear Neuron</h3>
+<p>ADALINE has the same weighted sum as a perceptron but uses a purelin activation during training. It learns by minimizing the numerical error, not simply correcting misclassified examples.</p>
+$$a=n=\mathbf w^T\mathbf p+b,\qquad e=t-a.$$
+<p>A threshold can be placed after the linear output for classification, but the LMS rule uses the original continuous output. With one neuron the decision boundary is still a hyperplane, so XOR remains linearly inseparable.</p>
+<table><thead><tr><th>Perceptron</th><th>ADALINE</th></tr></thead><tbody><tr><td>Hard-limit output used in training</td><td>Continuous linear output used in training</td></tr><tr><td>Update only when classification is wrong</td><td>Update if numerical error is nonzero</td></tr><tr><td>Finite mistake bound for separable examples</td><td>Optimizes mean square error subject to stability conditions</td></tr><tr><td>Discrete classification</td><td>Continuous regression and threshold classification</td></tr></tbody></table>
+<div class="example"><h4>Worked example · Correct class, wrong amplitude</h4><p>With bipolar targets, suppose t=1 and n=0.2. The perceptron with hardlims produces +1, so its training error is 0. ADALINE produces a=0.2, so e=0.8 and the squared error is 0.64. It still learns.</p></div>
+<h3>8.2 · Error metrics and augmented vectors</h3>
+$$\operatorname{SSE}=\sum_{q=1}^Q(e^q)^2,\quad \operatorname{MSE}=\frac1Q\sum_{q=1}^Q(e^q)^2,\quad \operatorname{RMSE}=\sqrt{\operatorname{MSE}}.$$
+<p>For multiple outputs specify whether you average squared vector norms per sample or average every scalar component. The factor affects gradients and learning rates. This course uses squared error without a factor 1/2 unless stated otherwise.</p>
+<div class="example"><h4>Worked example · Error power</h4><p>For errors [−0.5,0.5,−1,1], SSE=0.25+0.25+1+1=2.5. MSE=0.625; RMSE≈0.7906. Opposite signs never cancel in a squared sum.</p></div>
+<p>Combine bias and weights into the parameter vector x, and append one to the input z. If training has no bias, use p and w directly.</p>
+$$\mathbf x=\begin{bmatrix}\mathbf w\\b\end{bmatrix},\qquad\mathbf z=\begin{bmatrix}\mathbf p\\1\end{bmatrix},\qquad a=\mathbf x^T\mathbf z.$$
+<h3>8.3 · Expected MSE and the correlation matrix</h3>
+<p>Consider equally likely training examples or a probability distribution of input-target pairs:</p>
+$$F(\mathbf x)=E[(t-\mathbf x^T\mathbf z)^2]$$
+$$=E[t^2]-2\mathbf x^TE[t\mathbf z]+\mathbf x^TE[\mathbf z\mathbf z^T]\mathbf x.$$
+<p>Define the target power c, input-target cross-correlation h, and input autocorrelation matrix R:</p>
+$$c=E[t^2],\qquad \mathbf h=E[t\mathbf z],\qquad\mathbf R=E[\mathbf z\mathbf z^T].$$
+$$\boxed{F=c-2\mathbf x^T\mathbf h+\mathbf x^T\mathbf R\mathbf x},\quad \nabla F=-2\mathbf h+2\mathbf R\mathbf x,\quad H=2\mathbf R.$$
+<p>In a finite equally weighted dataset, E is replaced by the sample mean. R is a second-moment matrix, not necessarily the centered covariance. It is symmetric positive semidefinite because \(v^TRv=E[(v^Tz)^2]\ge0\). It is positive definite if every nonzero direction has nonzero input energy.</p>
+<h3>8.4 · Solve the minimum directly</h3>
+$$\nabla F=0\quad\Longrightarrow\quad\mathbf R\mathbf x^*=\mathbf h.$$
+$$\mathbf x^*=\mathbf R^{-1}\mathbf h,\qquad F_{\min}=c-\mathbf h^T\mathbf R^{-1}\mathbf h\quad\text{(if R is invertible)}.$$
+<p>For a valid least-squares problem h lies in the range of R; if R is singular, one minimum-norm solution is \(R^+h\), with additional solutions differing by vectors in the nullspace. A unique minimum is not necessarily a zero-error minimum: noise or model mismatch can keep Fmin positive.</p>
+<div class="example"><h4>Worked example · Analytical ADALINE with bias</h4>
+<table><thead><tr><th>Sample</th><th>Input p</th><th>Target t</th><th>Augmented input z</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>4</td><td>[1,1]ᵀ</td></tr><tr><td>2</td><td>3</td><td>8</td><td>[3,1]ᵀ</td></tr></tbody></table>
+$$c=\frac{4^2+8^2}{2}=40,\quad h=\frac12\left(4\begin{bmatrix}1\\1\end{bmatrix}+8\begin{bmatrix}3\\1\end{bmatrix}\right)=\begin{bmatrix}14\\6\end{bmatrix}$$
+$$R=\frac12\left(\begin{bmatrix}1&1\\1&1\end{bmatrix}+\begin{bmatrix}9&3\\3&1\end{bmatrix}\right)=\begin{bmatrix}5&2\\2&1\end{bmatrix}$$
+$$R^{-1}=\begin{bmatrix}1&-2\\-2&5\end{bmatrix},\quad x^*=R^{-1}h=\begin{bmatrix}2\\2\end{bmatrix}.$$
+<p>So w*=2 and b*=2. The model a=2p+2 exactly reproduces the two samples; Fmin=40−(14×2+6×2)=0. The best fit for a larger noisy dataset can be found with a numerical least-squares solver.</p></div>
+<figure><img src="assets/figures/adaline.png" alt="Linear fit through two training samples and mean squared error contour surface in weight-bias coordinates"><figcaption>The ADALINE line and its parameter-space quadratic cost are two views of the same model.</figcaption></figure>
+<h3>8.5 · Derivation of stochastic gradient / LMS</h3>
+<p>Direct computation needs the statistics R and h. LMS approximates the expected loss using the squared error of the current sample. This avoids keeping an entire training set in memory and allows online adaptation.</p>
+$$\widehat F(k)=e(k)^2=(t(k)-\mathbf x(k)^T\mathbf z(k))^2.$$
+<p>Differentiate via the chain rule, treating the current sample and desired target as fixed:</p>
+$$\frac{\partial\widehat F}{\partial x_i}=2e\frac{\partial e}{\partial x_i}=2e(-z_i)=-2ez_i.$$
+$$\widehat{\nabla F}=-2e(k)\mathbf z(k),\qquad \mathbf x(k+1)=\mathbf x(k)+2\alpha e(k)\mathbf z(k).$$
+$$\boxed{\mathbf W^+=\mathbf W+2\alpha\mathbf e\mathbf p^T,\quad\mathbf b^+=\mathbf b+2\alpha\mathbf e}.$$
+<p>This is the LMS, Widrow–Hoff, delta rule, or stochastic gradient update for the linear model. The factor two arises from differentiating e². If you choose a half-squared loss, its factor 1/2 cancels the 2, yielding the same kind of algorithm with a differently scaled learning rate. In batch descent calculate the average gradient over all Q samples before updating; minibatch uses a subset; LMS updates immediately after every input.</p>
+<div class="example"><h4>Worked example · One-neuron LMS update</h4>
+$$W=[2,-1],\ b=0.5,\quad p=[1,3]^T,\quad t=2,\quad\alpha=0.1.$$
+$$a=2(1)-1(3)+0.5=-0.5,\quad e=2.5,\quad \Delta W=2(0.1)(2.5)[1,3]=[0.5,1.5].$$
+$$W^+=[2.5,0.5],\quad b^+=1.$$
+<p>Applying the same sample again gives a=5, e=−3. The next step can overshoot; one sample's instantaneous error need not decrease if the learning rate is too large relative to its input energy. For this single repeated augmented input, \(\|z\|^2=11\), and stable convergence requires α&lt;1/11≈0.0909; α=0.1 violates that bound.</p></div>
+<div class="example"><h4>Worked example · Multiple output LMS</h4>
+$$W=\begin{bmatrix}1&-1\\0&1\end{bmatrix},\quad b=[0,1]^T,\quad p=[2,1]^T,\quad t=[2,1]^T.$$
+<p>At α=0.1, a=[1,2], e=[1,−1]. Apply the outer product:</p>
+$$\Delta W=\begin{bmatrix}0.4&0.2\\-0.4&-0.2\end{bmatrix},\quad\Delta b=\begin{bmatrix}0.2\\-0.2\end{bmatrix}.$$
+$$W^+=\begin{bmatrix}1.4&-0.8\\-0.4&0.8\end{bmatrix},\quad b^+=[0.2,0.8]^T.$$
+</div>
+<h3>8.6 · Convergence, step size and misadjustment</h3>
+<p>Exact gradient descent on the quadratic F has iteration matrix \(I-2\alpha R\). For positive definite R, its stable interval is</p>
+$$\boxed{0<\alpha<\frac{1}{\lambda_{\max}(R)}}.$$
+<p>Recall the factor of two from H=2R. For real LMS, this is a mean-convergence bound under standard independence assumptions (and on the positive-eigenvalue directions if R is singular). Mean-square stability may require a smaller step; convergence of the expected gradient does not imply each sample update vanishes. Constant-rate LMS can fluctuate around the optimum, especially with noisy targets. A larger step adapts quickly but increases the risk of oscillation and steady-state misadjustment; smaller steps often reduce error fluctuations but slow adaptation.</p>
+<div class="example"><h4>Worked example · LMS fruit recognition, no bias</h4><p>Use bipolar fruit prototypes \(p_O=[1,-1,-1]^T\to-1\) and \(p_A=[1,1,-1]^T\to+1\), each equally likely.</p>
+$$R=\frac12(p_Op_O^T+p_Ap_A^T)=\begin{bmatrix}1&0&-1\\0&1&0\\-1&0&1\end{bmatrix},\quad h=[0,1,0]^T.$$
+<p>Eigenvalues are 0,1,2, giving the mean bound \(0<\alpha<0.5\). Set α=0.2 and start at W=[0,0,0]. Present orange, apple, orange:</p>
+<table><thead><tr><th>Iteration / pattern</th><th>a</th><th>e</th><th>Updated W</th></tr></thead><tbody><tr><td>1 / orange</td><td>0</td><td>−1</td><td>[−0.4,0.4,0.4]</td></tr><tr><td>2 / apple</td><td>−0.4</td><td>1.4</td><td>[0.16,0.96,−0.16]</td></tr><tr><td>3 / orange</td><td>−0.64</td><td>−0.36</td><td>[0.016,1.104,−0.016]</td></tr></tbody></table>
+<p>All W=[c,1,c] fit the prototypes because R is singular. The symmetric zero initialization and repeated training here select [0,1,0], which classifies using texture. Note that \(\lambda_{\max}\) is the largest eigenvalue, not the trace or the number of inputs.</p></div>
+<div class="lab" data-lab="lms"><h4>Interactive lab · Online linear regression</h4><p>Fit two samples (1,4) and (3,8) by alternating LMS updates. Watch the line and mean squared error. The bias is trained as part of the augmented vector.</p><div class="control-grid"><label>Learning rate α <output data-value="alpha"></output><input data-field="alpha" type="range" min=".005" max=".2" step=".005" value=".05"></label></div><div class="actions"><button type="button" data-action="step">Next sample</button><button type="button" data-action="ten" class="secondary">Advance 10</button><button type="button" data-action="reset" class="secondary">Reset</button></div><div class="metrics"><div><span>Weight / bias</span><strong data-output="weights">0 / 0</strong></div><div><span>Iteration</span><strong data-output="k">0</strong></div><div><span>Training MSE</span><strong data-output="loss">40</strong></div></div><canvas width="720" height="340" role="img" aria-label="ADALINE line fit and two samples"></canvas></div>
+<h3>8.7 · Adaptive filtering with a tapped delay line</h3>
+<p>A tapped delay line (TDL) forms a feature vector from the present and previous values of a signal. A linear neuron without bias defines a finite impulse response (FIR) filter. LMS adjusts its tap weights as new samples arrive.</p>
+$$\mathbf p(k)=[v(k),v(k-1),\ldots,v(k-R+1)]^T,$$
+$$a(k)=\sum_{i=1}^{R}w_i(k)v(k-i+1),\qquad \mathbf w^+=\mathbf w+2\alpha e(k)\mathbf p(k).$$
+<div class="example"><h4>Worked example · Tapped delay line</h4><p>Given v(0:3)=[1,3,4,2] and W=[1,−0.5,2], the input at k=3 is [2,4,3]ᵀ, not [1,3,4]ᵀ. The filter output is 2−0.5(4)+2(3)=6.</p></div>
+<h3>8.8 · Adaptive noise cancellation</h3>
+<p>A primary sensor measures useful signal s plus contamination m. An auxiliary reference v is correlated with the contamination but ideally uncorrelated with s. A TDL plus ADALINE estimates m from v. The recoverable signal is the subtraction error, not the network output.</p>
+<div class="signal-diagram"><div><span>Clean signal s</span><b>+</b><span>Noise m</span><b>→</b><span>Target t=s+m</span></div><div><span>Noise reference v</span><b>→</b><span>TDL + ADALINE</span><b>→</b><span>Estimate a≈m</span></div><div><span>Target t</span><b>−</b><span>Estimate a</span><b>→</b><span class="result">Recovered e≈s</span></div></div>
+$$t=s+m,\quad e=t-a=s+(m-a),\quad e-s=m-a.$$
+<p>Minimizing mean square error gives an intuitive noise-cancellation solution. Expand the objective:</p>
+$$E[e^2]=E[s^2]+2E[s(m-a)]+E[(m-a)^2].$$
+<p>If the clean zero-mean signal is uncorrelated with the noise and reference features, the cross term vanishes. The irreducible clean-signal power is independent of the weights; minimize residual noise power. If the noise is exactly representable from the reference, perfect cancellation means a=m, e=s, and \(F_{\min}=E[s^2]\), which need not be zero. If s and v are correlated, the filter can remove useful signal as well as noise.</p>
+<div class="example"><h4>Worked example · Distinguish loss from residual noise</h4><p>Let s=4, m=2 and a=1.5. Then t=6, e=4.5, residual noise=0.5, and the sample squared error is 20.25. With perfect estimate a=2, e=4 and residue=0, but e²=16. A nonzero training error is not proof of inadequate cancellation.</p></div>
+<h3>8.9 · Sinusoidal interference: calculate the optimum</h3>
+<p>In a signal-processing example modeled on the course, a useful signal s is zero-mean uniform on [−0.2,0.2] and independent of the reference. A 60 Hz reference is sampled at 180 Hz, with the noise phase shifted by 90 degrees:</p>
+$$v(k)=1.2\sin(2\pi k/3),\quad m(k)=0.12\sin(2\pi k/3+\pi/2).$$
+<p>Use two taps z=[v(k),v(k−1)]ᵀ. Average over a full period (three samples); basic sinusoidal products give</p>
+$$R=\begin{bmatrix}0.72&-0.36\\-0.36&0.72\end{bmatrix},\qquad h=\begin{bmatrix}0\\-0.0623538\end{bmatrix}.$$
+$$x^*=R^{-1}h\approx\begin{bmatrix}-0.057735\\-0.115470\end{bmatrix}.$$
+<p>For zero-mean uniform s of half-width 0.2, its power is \(0.2^2/3=0.013333\); noise power is \(0.12^2/2=0.0072\). Hence c≈0.020533 and the analytical residual-noise power is zero, giving Fmin≈0.013333. R has eigenvalues 0.36 and 1.08; the course mean bound is α&lt;1/1.08≈0.9259. A conservative step can be chosen below that limit.</p>
+<figure><img src="assets/figures/noise.png" alt="Three aligned time series plots of clean signal, contaminated primary signal, and LMS-filtered estimate after adaptive training"><figcaption>Synthetic adaptive noise-cancellation demonstration: the recovered error signal follows the clean signal after the transient. The numerical demonstration uses seeded random samples, not measured biomedical data.</figcaption></figure>
+<p>Even at the optimum, the instantaneous update can remain nonzero: when a=m, e=s and \(\Delta w=2\alpha s p\), whose expectation is zero under the independence assumption. Constant-rate adaptation produces fluctuations; examine residual noise and mean power, not only a single sample.</p>
+<h3>8.10 · Adaptive echo cancellation</h3>
+<p>In a communication system, the received reference signal can produce an unwanted reflected echo in the transmitted signal. Use the far-end signal and its past samples as adaptive-filter inputs, estimate the echo, and subtract it from the primary signal. The same equations apply: the reference must carry information about the echo, while the desired near-end signal should not be correlated with it.</p>
+<div class="example"><h4>Worked example · Echo power</h4><p>If s=6, m=2 and a=1.8, the measured target is 8, recovered signal is 6.2, residual echo=0.2 and sample squared training error=38.44. The latter is not residual echo power; the squared residual is 0.04.</p></div>
+<div class="code-card"><h4>Python · A complete online regression loop</h4><pre><code>import numpy as np
+P = np.array([1., 3.])
+T = np.array([4., 8.])
+x = np.zeros(2)  # weight, bias
+alpha = .05
+for epoch in range(300):
+    for p, t in zip(P, T):
+        z = np.array([p, 1.])
+        e = t - x @ z
+        x += 2 * alpha * e * z
+print(x)  # approaches [2, 2]
+print(np.mean((T - (x[0]*P + x[1]))**2))</code></pre></div>
+<div class="trap"><h4>High-priority exam traps</h4><ul><li>LMS is not a classification-error rule. Always train on a=purelin(n).</li><li>The augmented input appends exactly 1; R is not the centered covariance.</li><li>The gradient of e² includes the factor 2. State the loss convention.</li><li>The stability inequality is strict, and mean convergence differs from mean-square convergence.</li><li>Compute every new error using updated weights on the next sample.</li><li>In adaptive cancellation, a estimates contamination, e estimates the useful signal, and e−s is residual noise.</li></ul></div>
+<div class="practice"><h4>Practice</h4><details><summary>1. W=[1,−1], b=0, p=[2,1], t=3, α=0.1. Compute one update.</summary><p>a=1, e=2, ΔW=0.4[2,1]=[0.8,0.4]. W⁺=[1.8,−0.6], b⁺=0.4.</p></details><details><summary>2. If R has eigenvalues 0, 3 and 5, what fixed-step mean interval is expected?</summary><p>0&lt;α&lt;1/5=0.2, on the positive-eigenvalue directions. The nullspace does not change under exact gradient descent.</p></details><details><summary>3. Perfect noise cancellation gives a=m. What is e and is Δw necessarily zero?</summary><p>e=s; Δw=2αsp. The update can be nonzero on individual samples, even if its expectation is zero.</p></details><details><summary>4. A single scalar input p=2, t=6 and zero bias is repeated. What is the analytical optimum and rate bound?</summary><p>R=4, h=12, w*=3, Fmin=0. For the repeated input, 0&lt;α&lt;1/4 ensures convergence.</p></details></div>

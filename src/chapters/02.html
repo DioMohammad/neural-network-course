@@ -1,0 +1,51 @@
+<header class="chapter-head"><span class="eyebrow">Chapter 02 · Architecture</span><h2>Neuron models and network architectures</h2><p>From one weighted input to multilayer and recurrent computations, with shapes, activation functions and hand calculations.</p></header>
+<div class="objectives"><h3>Learning outcomes</h3><ul><li>Calculate net input and output using every major transfer function.</li><li>Infer matrix dimensions and count trainable parameters.</li><li>Perform forward propagation and reason about recurrent fixed points.</li></ul></div>
+<h3>2.1 · A single-input neuron</h3>
+<div class="flow"><span>Input p</span><b>→</b><span>Multiply by w</span><b>→</b><span>Add bias b</span><b>→</b><span>Activation f</span><b>→</b><span>Output a</span></div>
+$$n=wp+b,\qquad a=f(n)$$
+<p>The weight scales the input. The bias is a parameter attached to a constant input of one, enabling a shift of the transfer function relative to the input. The activation (transfer function) maps the net input to the final output.</p>
+<div class="example"><h4>Worked example</h4><p>For input 3, weight −2 and bias 4, $$n=(-2)(3)+4=-2.$$ A linear activation gives −2; a positive-linear activation gives zero; a hard-limit activation gives zero. The same parameters need not produce the same result under different functions.</p></div>
+<h3>2.2 · Transfer functions</h3>
+<figure><img src="assets/figures/activations.png" alt="Graphs of eight activation functions showing threshold jumps, linear regions, saturation and nonlinear sigmoid curves"><figcaption>Eight core scalar transfer functions. The dots at zero on threshold graphs denote the course's positive value at zero.</figcaption></figure>
+<table><thead><tr><th>Function</th><th>Mathematical definition</th><th>Range</th></tr></thead><tbody>
+<tr><td>hardlim</td><td>\(f(n)=\begin{cases}0&n&lt;0\\1&n\ge0\end{cases}\)</td><td>0 or 1</td></tr>
+<tr><td>hardlims</td><td>\(f(n)=\begin{cases}-1&n&lt;0\\1&n\ge0\end{cases}\)</td><td>−1 or 1</td></tr>
+<tr><td>purelin</td><td>\(f(n)=n\)</td><td>All real numbers</td></tr>
+<tr><td>satlin</td><td>\(f(n)=\min(1,\max(0,n))\)</td><td>[0, 1]</td></tr>
+<tr><td>satlins</td><td>\(f(n)=\min(1,\max(-1,n))\)</td><td>[−1, 1]</td></tr>
+<tr><td>logsig (sigmoid)</td><td>\(f(n)=\frac{1}{1+e^{-n}}\)</td><td>(0, 1)</td></tr>
+<tr><td>tansig (tanh)</td><td>\(f(n)=\frac{2}{1+e^{-2n}}-1\)</td><td>(−1, 1)</td></tr>
+<tr><td>poslin (ReLU)</td><td>\(f(n)=\max(0,n)\)</td><td>[0, ∞)</td></tr>
+<tr><td>compet</td><td>\(a_i=1\) for a selected maximum; other components zero</td><td>One-hot vector</td></tr>
+</tbody></table>
+<p>Unlike the first eight functions, compet acts on a vector rather than independently on each scalar component. State a tie rule if multiple entries attain the maximum. Sigmoid and tanh are smooth; their derivatives will matter in later chapters: $$\sigma'(n)=\sigma(n)(1-\sigma(n)),\qquad \tanh'(n)=1-\tanh^2(n).$$</p>
+<div class="lab" data-lab="neuron"><h4>Interactive lab · Activation explorer</h4><p>Move each slider and switch the transfer function. Watch how the intermediate and output quantities change.</p><div class="control-grid"><label>Input p <output data-value="p"></output><input data-field="p" type="range" min="-3" max="3" step=".1" value="2"></label><label>Weight w <output data-value="w"></output><input data-field="w" type="range" min="-3" max="3" step=".1" value="1"></label><label>Bias b <output data-value="b"></output><input data-field="b" type="range" min="-3" max="3" step=".1" value="-1"></label><label>Transfer function<select data-field="f"><option>hardlim</option><option>hardlims</option><option>purelin</option><option>satlin</option><option>satlins</option><option>logsig</option><option>tansig</option><option>poslin</option></select></label></div><div class="metrics"><div><span>Net input n</span><strong data-output="n">1</strong></div><div><span>Output a</span><strong data-output="a">1</strong></div></div><canvas width="720" height="270" role="img" aria-label="Interactive activation function and selected operating point"></canvas></div>
+<h3>2.3 · Multiple-input neuron and single layer</h3>
+$$\mathbf p=\begin{bmatrix}p_1\\\vdots\\p_R\end{bmatrix},\quad n=\sum_{j=1}^R w_jp_j+b=\mathbf w^T\mathbf p+b$$
+$$\mathbf W=\begin{bmatrix}w_{11}&\cdots&w_{1R}\\\vdots&\ddots&\vdots\\w_{S1}&\cdots&w_{SR}\end{bmatrix},\quad \mathbf n=\mathbf W\mathbf p+\mathbf b,\quad \mathbf a=f(\mathbf n)$$
+<table><thead><tr><th>Quantity</th><th>Shape</th><th>Interpretation</th></tr></thead><tbody><tr><td>\(\mathbf p\)</td><td>\(R\times1\)</td><td>Feature column</td></tr><tr><td>\(\mathbf W\)</td><td>\(S\times R\)</td><td>One row per neuron; one column per feature</td></tr><tr><td>\(\mathbf b,\mathbf n,\mathbf a\)</td><td>\(S\times1\)</td><td>Bias, net input and output per neuron</td></tr></tbody></table>
+<p>Fully connected counts: each of the S neurons has R weights and one bias. The total is \(S(R+1)\). For a batch, input examples are columns in the course convention; in PyTorch they often appear as rows.</p>
+<div class="example"><h4>Worked example · 2 inputs, 3 neurons</h4>$$\mathbf p=\begin{bmatrix}2\\1\end{bmatrix},\quad \mathbf W=\begin{bmatrix}1&2\\-1&1\\2&-1\end{bmatrix},\quad \mathbf b=\begin{bmatrix}-4\\2\\-5\end{bmatrix}$$$$\mathbf n=\begin{bmatrix}4\\-1\\3\end{bmatrix}+\begin{bmatrix}-4\\2\\-5\end{bmatrix}=\begin{bmatrix}0\\1\\-2\end{bmatrix}$$$$\mathbf a=\operatorname{hardlims}(\mathbf n)=\begin{bmatrix}1\\1\\-1\end{bmatrix}.$$<p>There are six weights and three biases, so nine parameters. Note hardlims(0) = +1.</p></div>
+<h3>2.4 · Multilayer feedforward architecture</h3>
+<figure><img src="assets/figures/network.png" alt="Feedforward network with three inputs, four hidden neurons and two output neurons, with connections between adjacent layers"><figcaption>Architecture 3 → 4 → 2. Inputs are not a computational layer; the first weight matrix is 4 × 3, the second is 2 × 4.</figcaption></figure>
+$$\mathbf a^0=\mathbf p,\quad \mathbf n^m=\mathbf W^m\mathbf a^{m-1}+\mathbf b^m,\quad \mathbf a^m=f^m(\mathbf n^m)$$
+$$N_{\text{params}}=\sum_{m=1}^M S^m(S^{m-1}+1),\qquad S^0=R$$
+<div class="example"><h4>Worked example · Complete two-layer forward pass</h4>$$\mathbf p=\begin{bmatrix}2\\-1\end{bmatrix},\quad \mathbf W^1=\begin{bmatrix}1&1\\-1&2\end{bmatrix},\quad \mathbf b^1=\begin{bmatrix}0\\3\end{bmatrix}$$$$\mathbf n^1=\begin{bmatrix}1\\-1\end{bmatrix},\quad \mathbf a^1=\operatorname{poslin}(\mathbf n^1)=\begin{bmatrix}1\\0\end{bmatrix}$$$$\mathbf W^2=\begin{bmatrix}3&-2\end{bmatrix},\ b^2=0.5\quad\Rightarrow\quad a^2=\operatorname{purelin}(3(1)-2(0)+0.5)=3.5$$<p>Total parameters: \(2(2+1)+1(2+1)=9\).</p></div>
+<p>Nonlinearity is essential: if each activation is linear, two affine layers collapse to one affine layer, regardless of their width:</p>
+$$\mathbf W^2(\mathbf W^1\mathbf p+\mathbf b^1)+\mathbf b^2=(\mathbf W^2\mathbf W^1)\mathbf p+(\mathbf W^2\mathbf b^1+\mathbf b^2)$$
+<h3>2.5 · Recurrent networks, delays and integrators</h3>
+<p>A feedforward network has no directed feedback path. A recurrent network has an internal state that can influence its future state. A unit delay returns the previous sample and a continuous integrator accumulates its input. A tapped delay line stores multiple past samples.</p>
+$$y(k)=u(k-1),\qquad y(t)=y(0)+\int_0^t u(\tau)\,d\tau$$
+$$\mathbf a(0)=\mathbf p,\quad\mathbf a(k+1)=f(\mathbf W\mathbf a(k)+\mathbf b)$$
+<p>The above recurrent model uses the input as its initial condition. General recurrent networks may also receive external inputs at each step. An equilibrium satisfies \(\mathbf a^*=f(\mathbf W\mathbf a^*+\mathbf b)\); reaching it depends on stability and initial conditions.</p>
+<div class="example"><h4>Worked example · Fixed point</h4><p>Let \(a(k+1)=0.5a(k)+0.4\) and \(a(0)=1\). Then \(a(1)=0.9\), \(a(2)=0.85\), \(a(3)=0.825\). Solve \(a^*=0.5a^*+0.4\), giving \(a^*=0.8\). Since the error to the fixed point is multiplied by 0.5 every iteration, the sequence converges. If the multiplier is −1, errors can oscillate instead.</p></div>
+<div class="code-card"><h4>Python · Matrix-based forward pass</h4><pre><code>import numpy as np
+p = np.array([2., -1.])
+W1 = np.array([[1., 1.], [-1., 2.]])
+b1 = np.array([0., 3.])
+a1 = np.maximum(0, W1 @ p + b1)
+W2 = np.array([[3., -2.]])
+a2 = W2 @ a1 + 0.5
+print(a1, a2)  # [1. 0.] [3.5]</code></pre></div>
+<div class="trap"><h4>Common mistakes</h4><ul><li>Confusing net input n with a, or using the wrong threshold at zero.</li><li>Transposing W unnecessarily; check dimensions first.</li><li>Counting the raw input as a trainable layer.</li><li>Assuming recurrent networks always converge.</li></ul></div>
+<div class="practice"><h4>Practice</h4><details><summary>1. For p = [1, −2], w = [3, 2], b = 1, find hardlim, logsig and purelin outputs.</summary><p>n = 3 − 4 + 1 = 0. Outputs are 1, 0.5 and 0, respectively.</p></details><details><summary>2. Count parameters of 4 → 5 → 3 → 2.</summary><p>\(5(4+1)+3(5+1)+2(3+1)=51\). There are three computational layers and two hidden layers.</p></details><details><summary>3. Find the equilibrium of a(k+1)=0.2a(k)+0.8.</summary><p>\(a^*=0.2a^*+0.8\Rightarrow a^*=1\). The multiplier 0.2 implies convergence for any scalar starting value.</p></details></div>

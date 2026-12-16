@@ -1,0 +1,40 @@
+<header class="chapter-head"><span class="eyebrow">Quick reference · CH0–CH8</span><h2>Formula atlas and review</h2><p>Use this after working through the explanations; each equation links to the chapter that derives it.</p></header>
+<table class="formula-table"><thead><tr><th>Topic</th><th>Essential equations</th></tr></thead><tbody>
+<tr><td><a href="#ch02">Neuron &amp; layers</a></td><td>$$n=wp+b,\ a=f(n)$$$$\mathbf a^m=f^m(\mathbf W^m\mathbf a^{m-1}+\mathbf b^m)$$$$N=\sum_{m=1}^M S^m(S^{m-1}+1)$$</td></tr>
+<tr><td><a href="#ch03">Perceptron boundary</a></td><td>$$\mathbf w^T\mathbf p+b=0,\quad\operatorname{dist}_{\rm signed}=\frac{\mathbf w^T\mathbf p+b}{\|\mathbf w\|}$$</td></tr>
+<tr><td><a href="#ch03">Hamming</a></td><td>$$a_i^1=R+(\mathbf p^i)^T\mathbf p=2(R-d_i)$$$$\mathbf a^2(0)=\mathbf a^1,\quad\mathbf a^2(k+1)=\operatorname{poslin}(W^2\mathbf a^2(k))$$</td></tr>
+<tr><td><a href="#ch03">Hopfield-type</a></td><td>$$\mathbf a(0)=\mathbf p,\quad\mathbf a(k+1)=\operatorname{satlins}(W\mathbf a(k)+b)$$</td></tr>
+<tr><td><a href="#ch04">Perceptron update</a></td><td>$$e=t-a,\quad W^+=W+\eta ep^T,\quad b^+=b+\eta e$$$$K\le\frac{\Pi\|\mathbf x^*\|^2}{\delta^2}$$</td></tr>
+<tr><td><a href="#ch05">Vector geometry</a></td><td>$$\langle x,y\rangle=x^Ty,\ \|x\|=\sqrt{x^Tx}$$$$\operatorname{proj}_{u}v=\frac{u^Tv}{u^Tu}u,\quad A'=B_w^{-1}AB_t$$</td></tr>
+<tr><td><a href="#ch05">Eigenstructure</a></td><td>$$Av=\lambda v,\quad\det(A-\lambda I)=0,\quad A=B\Lambda B^{-1}$$</td></tr>
+<tr><td><a href="#ch06">Hebb memory</a></td><td>$$W=TP^T,\quad P^TP=I\Rightarrow WP=T$$$$W^*=TP^+,\quad P^+=(P^TP)^{-1}P^T\text{ (full column rank)}$$</td></tr>
+<tr><td><a href="#ch07">Quadratic &amp; Taylor</a></td><td>$$F=c+d^Tx+\tfrac12x^TAx,\quad g=d+Ax,\quad H=A$$$$F(x+\Delta x)\approx F(x)+g^T\Delta x+\tfrac12\Delta x^TH\Delta x$$</td></tr>
+<tr><td><a href="#ch07">Optimization</a></td><td>$$x^+=x-\alpha g,\quad 0<\alpha<2/\lambda_{\max}(A)$$$$x^+=x-H^{-1}g,\quad \alpha_{\rm SD}=\frac{g^Tg}{g^TAg}$$</td></tr>
+<tr><td><a href="#ch07">Conjugate gradient</a></td><td>$$p_0=-g_0,\ \alpha_k=-\frac{g_k^Tp_k}{p_k^TAp_k}$$$$x_{k+1}=x_k+\alpha_kp_k;\quad p_{k+1}=-g_{k+1}+\frac{\|g_{k+1}\|^2}{\|g_k\|^2}p_k$$</td></tr>
+<tr><td><a href="#ch08">MSE &amp; direct solution</a></td><td>$$F=c-2x^Th+x^TRx,\quad c=E[t^2],\ h=E[tz],\ R=E[zz^T]$$$$Rx^*=h,\quad x^*=R^{-1}h\text{ if invertible};\quad H=2R$$</td></tr>
+<tr><td><a href="#ch08">Widrow–Hoff (LMS)</a></td><td>$$W^+=W+2\alpha ep^T,\quad b^+=b+2\alpha e$$$$0<\alpha<1/\lambda_{\max}(R)\quad\text{(mean / quadratic bound)}$$</td></tr>
+<tr><td><a href="#ch08">Adaptive cancellation</a></td><td>$$t=s+m,\quad a\approx m,\quad e=t-a\approx s,\quad e-s=m-a$$</td></tr>
+</tbody></table>
+<h3>Compare the learning rules</h3>
+<table><thead><tr><th>Rule</th><th>What drives an update?</th><th>Primary goal</th></tr></thead><tbody><tr><td>Perceptron</td><td>Target minus thresholded output</td><td>Correct classification</td></tr><tr><td>Supervised Hebb</td><td>Target × input correlation</td><td>Associate prototype and target</td></tr><tr><td>Pseudoinverse</td><td>Batch least-squares solution</td><td>Minimize recall residuals</td></tr><tr><td>LMS</td><td>Target minus linear output × input</td><td>Minimize mean squared numerical error</td></tr></tbody></table>
+<h3>Midterm readiness checklist</h3>
+<div class="checklist">
+<label><input type="checkbox" data-check="architecture"> I can calculate a complete multilayer forward pass and count parameters.</label>
+<label><input type="checkbox" data-check="hamming"> I can iterate Hamming competition and Hopfield recall without confusing their outputs.</label>
+<label><input type="checkbox" data-check="perceptron"> I can train a perceptron by hand and explain its mistake bound.</label>
+<label><input type="checkbox" data-check="algebra"> I can find a basis, perform projections and interpret eigenvalues.</label>
+<label><input type="checkbox" data-check="hebb"> I can compare Hebb and pseudoinverse for correlated patterns.</label>
+<label><input type="checkbox" data-check="optimization"> I can calculate gradient, Hessian, stationary points, and optimization steps.</label>
+<label><input type="checkbox" data-check="lms"> I can derive R, h, MSE and the sequential Widrow–Hoff update.</label>
+<label><input type="checkbox" data-check="filter"> I can distinguish useful signal, noise, estimate and residual in adaptive cancellation.</label>
+</div>
+<h3>Integrated challenge · from representation to learning</h3>
+<p>Consider a trainable linear neuron with one input, bias, and equally weighted data (0,1), (2,5). Start weights at zero. Use the course squared-error convention.</p>
+<ol><li>Construct the augmented training vectors.</li><li>Derive R, h, c, and compute the minimizer and Fmin.</li><li>Starting from zero with α=0.1, perform one LMS update for each sample in order.</li><li>Compare the exact solution and the sequential result. Explain why the two updates are not guaranteed to reach the exact optimum.</li></ol>
+<div class="practice"><details><summary>Reveal fully worked solution</summary>
+$$z^1=[0,1]^T,\quad z^2=[2,1]^T,\quad R=\begin{bmatrix}2&1\\1&1\end{bmatrix},\quad h=[5,3]^T,\quad c=13.$$
+$$x^*=R^{-1}h=[2,1]^T,\qquad F_{\min}=13-[5,3][2,1]^T=0.$$
+<p>First sample: a=0, e=1, Δx=[0,0.2], so x=[0,0.2]. Second sample: a=0.2, e=4.8, Δx=0.96[2,1]=[1.92,0.96]; x=[1.92,1.16]. These parameters are close but not exact. LMS uses individual gradients, not the direct batch inverse solution. The rate and iteration count control progress.</p></details></div>
+<h3>Sources and further reading</h3>
+<p>The course is an independently written study companion based on <em>Neural Networks</em> course slides by Mohammad Chiniforoushan, Faculty of Aerospace Engineering, Space Engineering Group (Ch0.pdf–Ch8.pdf). Formulas follow the class convention; worked examples, interactive labs and figures are original or adapted teaching demonstrations. The original course slides are not redistributed.</p>
+<ul><li>Martin T. Hagan, Howard B. Demuth, Mark H. Beale and Orlando De Jesús, <em>Neural Network Design</em>, 2nd edition — classical architectures, learning rules and optimization.</li><li>Simon Haykin, <em>Neural Networks and Learning Machines</em> — learning theory and adaptive filtering.</li><li>Course companion notebooks: tensors, autodiff, accelerators, low/high-level linear regression, and MLP regression. Later chapters are intentionally not included in this edition.</li></ul>

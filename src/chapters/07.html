@@ -1,0 +1,74 @@
+<header class="chapter-head"><span class="eyebrow">Chapter 07 · Mathematical toolkit</span><h2>Performance surfaces and optimization</h2><p>Understand the geometry of learning: Taylor expansion, curvature, stationarity and three optimization methods.</p></header>
+<div class="objectives"><h3>Learning outcomes</h3><ul><li>Compute gradients, Hessians, directional derivatives and Taylor expansions.</li><li>Classify stationary points and quadratic performance surfaces.</li><li>Derive and apply steepest descent, Newton and conjugate-gradient iterations, including stability limits.</li></ul></div>
+<h3>7.1 · Performance learning</h3>
+<p>Performance learning chooses a quantitative objective F of the trainable parameters x, then seeks a parameter vector that makes F small. Examples include squared prediction error and model complexity penalties. A surface can be smooth or nonsmooth, convex or nonconvex; the methods in this chapter focus on differentiable, often quadratic, functions.</p>
+<h3>7.2 · Taylor expansion: locally approximate the surface</h3>
+$$F(x+h)=F(x)+F'(x)h+\frac12F''(x)h^2+\cdots$$
+<p>For a sufficiently differentiable multivariable function, use the gradient and Hessian. In column-vector convention:</p>
+$$\mathbf g(\mathbf x)=\nabla F(\mathbf x)=\begin{bmatrix}\partial F/\partial x_1\\\vdots\\\partial F/\partial x_n\end{bmatrix},\quad H_{ij}=\frac{\partial^2 F}{\partial x_i\partial x_j}.$$
+$$F(\mathbf x+\Delta\mathbf x)\approx F(\mathbf x)+\mathbf g^T\Delta\mathbf x+\frac12\Delta\mathbf x^T\mathbf H\Delta\mathbf x.$$
+<p>For a quadratic, this is exact. For other sufficiently smooth functions, accuracy improves as the perturbation becomes small. Hessians of twice continuously differentiable real functions are symmetric.</p>
+<div class="example"><h4>Worked example · Taylor approximation</h4>
+<p>For \(F(x)=x^3\), expand about x=1 with h=0.1. The second-order approximation is \(1+3(0.1)+\tfrac12(6)(0.1)^2=1.33\). The exact result is \(1.1^3=1.331\); the omitted cubic term is 0.001.</p></div>
+<h3>7.3 · Directional derivatives</h3>
+<p>For a unit direction \(\mathbf u\), the first directional derivative describes the rate of change along that direction; the second describes curvature.</p>
+$$D_{\mathbf u}F=\mathbf g^T\mathbf u,\qquad D_{\mathbf u}^2F=\mathbf u^T H\mathbf u,\qquad\|\mathbf u\|=1.$$
+<p>When \(g\ne0\), Cauchy–Schwarz gives the direction of greatest increase as \(g/\|g\|\) and greatest decrease as \(-g/\|g\|\). For symmetric H, the second derivative in an eigenvector direction equals its eigenvalue. Any unit direction has curvature between the minimum and maximum eigenvalues.</p>
+<div class="example"><h4>Worked example · Gradient and direction</h4>
+$$F=x_1^2+2x_2^2,\quad g=[2x_1,4x_2]^T,\quad H=\operatorname{diag}(2,4).$$
+<p>At [1,1], gradient [2,4] points toward fastest increase. Along \(u=[1,1]^T/\sqrt2\), the derivative is \(6/\sqrt2=3\sqrt2\) and curvature is \((2+4)/2=3\).</p></div>
+<h3>7.4 · Local, global, strong and weak minima</h3>
+<p>A local minimum is no worse than every point in a neighborhood. A global minimum is no worse than any point in the domain. A strict minimum is strictly better than its neighbors except itself; a non-strict minimum can lie in a flat valley. The course discusses strong versus weak minima in terms of strictness and flatness. A local maximum reverses the inequalities; a saddle has directions of increase and decrease.</p>
+<p>At an interior differentiable local minimum, \(g=0\) is necessary. For twice differentiable F, positive semidefinite H is necessary at such a minimum. If \(g=0\) and H is positive definite, a strict local minimum is sufficient; a negative-definite Hessian gives a strict local maximum. An indefinite H gives a saddle. A semidefinite H alone is inconclusive for nonquadratic F.</p>
+<figure><img src="assets/figures/surfaces.png" alt="Contour plots of convex elliptic minimum, concave maximum, hyperbolic saddle and flat valley"><figcaption>Quadratic surfaces: positive, negative, mixed and zero curvature reveal the type of stationary point.</figcaption></figure>
+<table><thead><tr><th>H eigenvalues</th><th>Stationary quadratic</th><th>General smooth function</th></tr></thead><tbody><tr><td>All positive (PD)</td><td>Unique global minimum</td><td>Strict local minimum, not necessarily global</td></tr><tr><td>All negative (ND)</td><td>Unique global maximum</td><td>Strict local maximum</td></tr><tr><td>Mixed signs (indefinite)</td><td>Saddle</td><td>Saddle</td></tr><tr><td>Nonnegative with zeros (PSD)</td><td>Flat family of minima if stationary</td><td>Inconclusive without higher-order analysis</td></tr></tbody></table>
+<div class="example"><h4>Worked example · Zero Hessian does not settle the question</h4><p>At x=0, \(f=x^4\), \(f=-x^4\) and \(f=x^3\) all have zero gradient and second derivative. Yet their stationary points are a strict minimum, strict maximum and neither, respectively. Higher-order terms matter when the quadratic test is inconclusive.</p></div>
+<h3>7.5 · The general quadratic</h3>
+$$F(\mathbf x)=c+\mathbf d^T\mathbf x+\tfrac12\mathbf x^T\mathbf A\mathbf x,\quad\mathbf A=\mathbf A^T$$
+$$\nabla F=\mathbf d+\mathbf A\mathbf x,\qquad \nabla^2 F=\mathbf A.$$
+<p>Stationarity requires \(A x^*=-d\). If A is invertible, \(x^*=-A^{-1}d\). If A is singular, check whether −d lies in the range of A. A positive-semidefinite A gives a convex quadratic; if a stationary point exists it is a global minimizer, potentially nonunique. If d has a component along the nullspace, the function is unbounded below along that direction.</p>
+<div class="example"><h4>Worked example · Classify and minimize</h4>
+$$F=x_1^2+2x_2^2-2x_1-4x_2+5,\quad g=\begin{bmatrix}2x_1-2\\4x_2-4\end{bmatrix},\quad H=\begin{bmatrix}2&0\\0&4\end{bmatrix}.$$
+<p>Setting g=0 yields x*=[1,1]ᵀ. The eigenvalues 2 and 4 are positive, so this is a unique global minimum with F*=2. The exact centered form is \(F=2+(x_1-1)^2+2(x_2-1)^2\).</p></div>
+<h3>7.6 · Eigenstructure and coordinate geometry</h3>
+<p>Use the orthogonal eigenbasis of the symmetric Hessian. For an orthogonal matrix Q with eigenvectors as columns and \(x=Qz\), the centered quadratic becomes</p>
+$$F=\frac12\mathbf z^T\Lambda\mathbf z=\frac12\sum_i\lambda_i z_i^2.$$
+<p>The eigendirections align the contour axes; eigenvalue magnitudes quantify curvature. In a PD quadratic, equal eigenvalues give circular contours in 2D; differing eigenvalues produce ellipses, elongated along the direction of small curvature. The condition number \(\kappa=\lambda_{\max}/\lambda_{\min}\) measures the ratio. Large κ often causes steepest-descent zigzagging.</p>
+<h3>7.7 · Steepest descent</h3>
+$$\mathbf x_{k+1}=\mathbf x_k-\alpha_k\mathbf g_k.$$
+<p>Choose a fixed step or choose the step by line search. For a PD quadratic and a descent direction \(p_k=-g_k\), minimize \(F(x_k+\alpha p_k)\) by setting its derivative with respect to α to zero:</p>
+$$\alpha_k=-\frac{\mathbf g_k^T\mathbf p_k}{\mathbf p_k^T A\mathbf p_k}=\frac{\mathbf g_k^T\mathbf g_k}{\mathbf g_k^T A\mathbf g_k}.$$
+<p>Apply this only when the denominator is positive and the gradient nonzero. The exact line search makes successive gradients orthogonal on a quadratic. A fixed-step convergence condition follows by subtracting x*:</p>
+$$\tilde{\mathbf x}_{k+1}=(I-\alpha A)\tilde{\mathbf x}_k,\quad \tilde{\mathbf x}_k=\mathbf x_k-\mathbf x^*.$$
+$$|1-\alpha\lambda_i|<1\;\forall i\quad\Rightarrow\quad\boxed{0<\alpha<2/\lambda_{\max}(A)}$$
+<p>For PD A the bound ensures convergence from every initial point; for PSD A, consider the positive-eigenvalue directions and flat nullspace separately. Equality at the upper bound permits oscillation in the maximum-curvature direction. The best fixed step for worst-case contraction of a PD quadratic is \(2/(\lambda_{\max}+\lambda_{\min})\).</p>
+<div class="example"><h4>Worked example · One descent step</h4><p>For the quadratic in §7.5 at \(x_0=[0,0]^T\), g₀=[−2,−4]ᵀ. Fixed α=0.1 gives x₁=[0.2,0.4]ᵀ. It is stable since 0.1&lt;2/4. Exact line search gives</p>
+$$\alpha_0=\frac{4+16}{2(4)+4(16)}=\frac{20}{72}=\frac5{18},\quad x_1=[5/9,10/9]^T.$$
+<p>The updated gradient is [−8/9,4/9]ᵀ; its dot product with [−2,−4] is zero.</p></div>
+<div class="lab" data-lab="descent"><h4>Interactive lab · Learning rate and curvature</h4><p>Explore the iterates of F = ½(x² + κy²), starting from (3, 2). Change the step and curvature, then advance the algorithm or reset.</p><div class="control-grid"><label>Learning rate α <output data-value="alpha"></output><input data-field="alpha" type="range" min=".01" max="1" step=".01" value=".12"></label><label>Curvature ratio κ <output data-value="kappa"></output><input data-field="kappa" type="range" min="1" max="15" step="1" value="8"></label></div><div class="actions"><button type="button" data-action="step">Next iteration</button><button type="button" data-action="ten" class="secondary">Advance 10</button><button type="button" data-action="reset" class="secondary">Reset</button></div><div class="metrics"><div><span>Iteration</span><strong data-output="k">0</strong></div><div><span>F(x,y)</span><strong data-output="loss">—</strong></div><div><span>Stability</span><strong data-output="status">—</strong></div></div><canvas width="720" height="360" role="img" aria-label="Elliptical contours and gradient descent path"></canvas></div>
+<h3>7.8 · Newton's method</h3>
+<p>Newton's method uses a quadratic Taylor approximation at the current iterate and sets its approximate gradient to zero:</p>
+$$\mathbf g_k+\mathbf H_k\Delta\mathbf x=0,\quad\boxed{\mathbf x_{k+1}=\mathbf x_k-\mathbf H_k^{-1}\mathbf g_k}.$$
+<p>In implementation, solve the linear system \(H_k\Delta x=-g_k\) rather than explicitly constructing an inverse. For a nondegenerate quadratic H is constant and the method reaches the stationary point in a single exact-arithmetic step. For a nonlinear function, Newton is locally fast under suitable smoothness and nonsingularity assumptions but may fail away from a minimum, encounter a singular Hessian or move toward a saddle. Damping and line search can improve robustness.</p>
+<div class="example"><h4>Worked example · One-step solution</h4><p>Using §7.5, \(x_0=[0,0]^T\), \(H^{-1}=\operatorname{diag}(1/2,1/4)\), \(g_0=[-2,-4]^T\). Then \(x_1=[1,1]^T\), which is the minimizer. Unlike fixed-step steepest descent, Newton compensates for the different curvatures.</p></div>
+<h3>7.9 · Conjugate-gradient method</h3>
+<p>For a positive-definite quadratic, conjugate directions satisfy \(p_i^TAp_j=0\) for i≠j. They are orthogonal with respect to the Hessian inner product, not necessarily ordinary dot-product orthogonal. Linear conjugate gradient solves \(Ax=-d\) using matrix-vector products and avoids Hessian inversion. With exact arithmetic and exact line searches, convergence takes at most n iterations.</p>
+$$p_0=-g_0,\quad \alpha_k=-\frac{g_k^Tp_k}{p_k^TAp_k},\quad x_{k+1}=x_k+\alpha_kp_k.$$
+$$\beta_k=\frac{g_{k+1}^Tg_{k+1}}{g_k^Tg_k},\quad p_{k+1}=-g_{k+1}+\beta_kp_k.$$
+<p>The β formula is Fletcher–Reeves. For the quadratic with exact line search, equivalent expressions exist; for nonlinear problems, different β formulas and restart/line search strategies matter. Stop if the gradient is zero rather than dividing by zero.</p>
+<div class="example"><h4>Worked example · Two-dimensional conjugate gradient</h4><p>Using §7.5 at x₀=[0,0], p₀=[2,4], α₀=5/18, x₁=[5/9,10/9]. The gradient becomes g₁=[−8/9,4/9]. Then</p>
+$$\beta_0=\frac{80/81}{20}=\frac4{81},\qquad p_1=\begin{bmatrix}8/9\\-4/9\end{bmatrix}+\frac4{81}\begin{bmatrix}2\\4\end{bmatrix}=\begin{bmatrix}80/81\\-20/81\end{bmatrix}.$$
+<p>Check \(p_0^TAp_1=0\). Line search gives \(\alpha_1=9/20\); hence \(x_2=x_1+(9/20)p_1=[1,1]^T\). This finishes in the two dimensions.</p></div>
+<figure><img src="assets/figures/optimizers.png" alt="Contour comparison for steepest descent, Newton and conjugate gradient on an elongated quadratic"><figcaption>On the same quadratic, descent steps may zigzag; Newton solves the quadratic in one step and conjugate gradient in at most two steps here.</figcaption></figure>
+<table><thead><tr><th>Method</th><th>Information required</th><th>Trade-off</th></tr></thead><tbody><tr><td>Steepest descent</td><td>Gradient</td><td>Simple; sensitive to scale and step choice</td></tr><tr><td>Newton</td><td>Gradient and Hessian solve</td><td>Fast locally; expensive or indefinite curvature</td></tr><tr><td>Conjugate gradient</td><td>Gradients / Hessian-vector products for a quadratic</td><td>Efficient for large symmetric PD systems; finite-step property is idealized</td></tr></tbody></table>
+<div class="code-card"><h4>Python · Compare descent and Newton</h4><pre><code>import numpy as np
+A = np.diag([2., 4.])
+d = np.array([-2., -4.])
+x = np.zeros(2)
+for _ in range(10):
+    g = A @ x + d
+    x -= .1 * g
+print("Descent:", x)
+x0 = np.zeros(2)
+print("Newton:", x0 - np.linalg.solve(A, A @ x0 + d))</code></pre></div>
+<div class="practice"><h4>Practice</h4><details><summary>1. Classify the origin for F = 3x₁² − x₂².</summary><p>g(0)=0, H=diag(6,−2) has mixed signs, so the origin is a saddle.</p></details><details><summary>2. H=diag(4,10). Give the stable fixed learning-rate interval.</summary><p>0&lt;α&lt;2/10=0.2. At exactly 0.2 the steepest eigencomponent can oscillate.</p></details><details><summary>3. Why is Newton not always preferable to gradient descent?</summary><p>It needs curvature information and a linear solve, may encounter singular or indefinite Hessians, and can be costly or unstable away from the neighborhood of a minimum.</p></details></div>

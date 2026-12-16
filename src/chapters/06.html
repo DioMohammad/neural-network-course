@@ -1,0 +1,58 @@
+<header class="chapter-head"><span class="eyebrow">Chapter 06 · Associative learning</span><h2>Supervised Hebbian learning</h2><p>Build a simple associative memory, derive its recall error, repair correlated prototypes using the pseudoinverse, and compare batch and adaptive learning.</p></header>
+<div class="objectives"><h3>Learning outcomes</h3><ul><li>Compute Hebb updates and the final memory matrix from training pairs.</li><li>Explain the role of orthogonality, normalization and cross-talk.</li><li>Use the Moore–Penrose pseudoinverse and apply autoassociation to corrupted patterns.</li></ul></div>
+<h3>6.1 · The linear associator</h3>
+<p>An associative memory learns to recall a target given a stored input or a related cue. A linear associator has no bias in the original derivation:</p>
+$$\mathbf a=\mathbf W\mathbf p,\quad \mathbf p\in\mathbb R^R,\quad \mathbf a,\mathbf t\in\mathbb R^S.$$
+<p>Store Q input/target pairs. A heteroassociative memory retrieves a different target from the cue; an autoassociative memory recalls the input pattern itself. A final threshold can convert continuous outputs into binary or bipolar pattern values.</p>
+<h3>6.2 · Hebb's postulate to learning rule</h3>
+<p>Hebbian learning strengthens the connection between simultaneously active neurons. A simplified mathematical form uses the product of pre- and postsynaptic activities, and also permits negative updates when signs disagree.</p>
+$$\Delta w_{ij}=\alpha a_ip_j,\qquad \Delta\mathbf W=\alpha \mathbf a\mathbf p^T \quad\text{(unsupervised)}.$$
+<p>Supervised Hebb replaces the actual output with the desired target, so learning is told what association to create. The usual derivation assumes zero initial W, unit learning rate, and one pass through the Q patterns:</p>
+$$\Delta\mathbf W^q=\mathbf t^q(\mathbf p^q)^T,\qquad \boxed{\mathbf W=\sum_{q=1}^Q\mathbf t^q(\mathbf p^q)^T=\mathbf T\mathbf P^T}$$
+$$\mathbf P=[\mathbf p^1\ \cdots\ \mathbf p^Q]\in\mathbb R^{R\times Q},\qquad\mathbf T=[\mathbf t^1\ \cdots\ \mathbf t^Q]\in\mathbb R^{S\times Q}.$$
+<div class="example"><h4>Worked example · Heteroassociative memory</h4>
+$$\mathbf p^1=\begin{bmatrix}1\\0\end{bmatrix},\quad\mathbf t^1=\begin{bmatrix}1\\-1\end{bmatrix},\quad\mathbf p^2=\begin{bmatrix}0\\1\end{bmatrix},\quad\mathbf t^2=\begin{bmatrix}-1\\1\end{bmatrix}$$
+$$\mathbf W=\begin{bmatrix}1&0\\-1&0\end{bmatrix}+\begin{bmatrix}0&-1\\0&1\end{bmatrix}=\begin{bmatrix}1&-1\\-1&1\end{bmatrix}.$$
+<p>The two columns are the target vectors for the two unit-basis cues. Multiplying by p¹ selects [1,−1]; by p² selects [−1,1]. Exact recall is achieved.</p></div>
+<h3>6.3 · Why orthonormal patterns matter</h3>
+<p>Apply a stored input \(\mathbf p^k\) to the Hebbian memory:</p>
+$$\mathbf a^k=\mathbf W\mathbf p^k=\sum_q\mathbf t^q(\mathbf p^q)^T\mathbf p^k.$$
+$$\mathbf a^k=\mathbf t^k\|\mathbf p^k\|^2+\sum_{q\ne k}\mathbf t^q(\mathbf p^q)^T\mathbf p^k.$$
+<p>The first term is the desired signal scaled by the squared norm; the second is interference, often called cross-talk. If inputs are orthonormal, their Gram matrix \(G=P^TP\) equals I, hence \(WP=TP^TP=T\). Orthogonality alone removes cross-talk but not scale errors. For arbitrary nonorthogonal patterns, cross-talk may alter continuous outputs; a threshold may still yield correct discrete outputs but there is no general guarantee.</p>
+<div class="example"><h4>Worked example · Non-orthogonal normalized patterns</h4>
+$$\mathbf p^1=\begin{bmatrix}1\\0\end{bmatrix},\quad\mathbf p^2=\begin{bmatrix}0.6\\0.8\end{bmatrix},\quad t^1=1,\quad t^2=-1.$$
+<p>Both vectors have unit length but dot product 0.6. Hebb gives \(W=[1,0]-[0.6,0.8]=[0.4,-0.8]\).</p>
+$$a^1=0.4,\qquad a^2=0.24-0.64=-0.4.$$
+<p>Signs are correct; exact target values are not. The recall errors are +0.6 and −0.6. In this example, the mean squared output error is 0.36.</p></div>
+<h3>6.4 · The pseudoinverse learning rule</h3>
+<p>We want to solve \(WP=T\), or minimize squared residuals when exact recall is impossible:</p>
+$$F(\mathbf W)=\|\mathbf T-\mathbf W\mathbf P\|_F^2=\sum_{q=1}^Q\|\mathbf t^q-\mathbf W\mathbf p^q\|^2.$$
+$$\boxed{\mathbf W^*=\mathbf T\mathbf P^+}.$$
+<p>The Moore–Penrose pseudoinverse exists for any real matrix P and is unique. It is defined by four identities:</p>
+$$PP^+P=P,\quad P^+PP^+=P^+,\quad(PP^+)^T=PP^+,\quad(P^+P)^T=P^+P.$$
+<table><thead><tr><th>Situation</th><th>Pseudoinverse</th><th>Consequence</th></tr></thead><tbody><tr><td>Square invertible</td><td>\(P^+=P^{-1}\)</td><td>Exact recall</td></tr><tr><td>Full column rank (R≥Q)</td><td>\(P^+=(P^TP)^{-1}P^T\)</td><td>P⁺P=I; exact recall possible for any T</td></tr><tr><td>Full row rank (R≤Q)</td><td>\(P^+=P^T(PP^T)^{-1}\)</td><td>Least-squares optimal; exact recall depends on target compatibility</td></tr><tr><td>Rank deficient</td><td>SVD: \(P^+=V\\Sigma^+U^T\)</td><td>Minimum-norm least-squares mapping; zero singular values not inverted</td></tr></tbody></table>
+<p>For a general solution, adding any matrix N satisfying NP=0 preserves recall on the training columns. A minimum-norm solution is convenient and numerically stable when computed with SVD rather than explicitly inverting nearly singular Gram matrices.</p>
+<div class="example"><h4>Worked example · Repair the correlated patterns</h4>
+$$P=\begin{bmatrix}1&0.6\\0&0.8\end{bmatrix},\quad T=\begin{bmatrix}1&-1\end{bmatrix},\quad P^{-1}=\begin{bmatrix}1&-0.75\\0&1.25\end{bmatrix}$$
+$$W^*=TP^{-1}=[1,-2].$$
+<p>Check: for p¹ the output is 1; for p² it is 0.6−2(0.8)=−1. The loss is now zero. This removes cross-talk by solving the system rather than just summing outer products.</p></div>
+<figure><img src="assets/figures/hebb.png" alt="Bar chart comparing desired outputs, Hebb outputs and pseudoinverse outputs for the two correlated prototypes"><figcaption>For the correlated example, supervised Hebb produces imperfect amplitudes; the pseudoinverse reproduces both targets exactly.</figcaption></figure>
+<div class="example"><h4>Worked example · Inconsistent duplicate cues</h4><p>Suppose \(P=[1,1]\) and \(T=[1,-1]\). The same scalar input has conflicting targets. No weight can produce both outputs. The optimal value is w=0, minimizing \((1-w)^2+(-1-w)^2=2+2w^2\). The pseudoinverse \(P^+=[1/2,1/2]^T\) indeed gives w=0. Singular does not mean least squares is impossible.</p></div>
+<h3>6.5 · Autoassociative recall and pattern recovery</h3>
+<p>In autoassociation, \(T=P\); Hebbian memory uses \(W=PP^T\), and the pseudoinverse alternative uses \(W=PP^+\), the orthogonal projector onto the column space of P. In binary-image recovery, encode each pixel as −1 or +1, flatten consistently (the course uses column-major order), train on prototypes and reshape the output after applying a symmetric hard limit. Missing pixels may be encoded as zero, provided this is specified.</p>
+<div class="example"><h4>Worked example · One-bit corruption</h4>
+<p>Store the single bipolar pattern \(p=[1,-1,1,-1]^T\), using \(W=pp^T\). Test \(r=[1,1,1,-1]^T\). The dot product \(p^Tr=2\), so \(Wr=p(p^Tr)=2p\), and hardlims recovers the original pattern.</p>
+<p>If half the bits flip, the dot product can become zero; all outputs then depend on the chosen threshold tie convention. With multiple similar stored patterns, recovery is more difficult because of interference.</p></div>
+<div class="lab" data-lab="memory"><h4>Interactive lab · Recover a corrupted pattern</h4><p>Click pixels in the input pattern to corrupt them. Train on the two displayed 5×5 bipolar templates and compare Hebbian and pseudoinverse recall.</p><div class="memory-controls"><label>Template <select data-field="pattern"><option value="0">Letter L</option><option value="1">Letter T</option></select></label><label>Learning rule <select data-field="rule"><option value="hebb">Hebb</option><option value="pinv">Pseudoinverse</option></select></label><button data-action="reset" type="button" class="secondary">Reset input</button></div><div class="memory-board"><div><strong>Original</strong><div data-grid="source" class="pixel-grid"></div></div><div><strong>Click to corrupt</strong><div data-grid="input" class="pixel-grid"></div></div><div><strong>Recovered</strong><div data-grid="output" class="pixel-grid"></div></div></div><div class="metrics"><div><span>Input bit errors</span><strong data-output="before">0</strong></div><div><span>Recall bit errors</span><strong data-output="after">0</strong></div></div></div>
+<h3>6.6 · Variants and the transition to LMS</h3>
+<p>Repeated standard Hebb updates can continually grow weights. A rate \(\alpha>0\) scales each contribution; a decay term gives exponential forgetting:</p>
+$$W^+=(1-\gamma)W+\alpha tp^T,\quad 0<\gamma<1.$$
+<p>Small γ retains more history; large γ remembers mostly recent associations. Replacing the target by the error leads toward the delta rule. Unlike Hebb, the delta rule stops updating when the numerical error is zero, rather than adding the target correlation every time. Pseudoinverse training is batch; the delta rule can adapt as data arrives.</p>
+<div class="code-card"><h4>Python · Hebb versus pseudoinverse</h4><pre><code>import numpy as np
+P = np.array([[1., .6], [0., .8]])
+T = np.array([[1., -1.]])
+W_hebb = T @ P.T
+W_pinv = T @ np.linalg.pinv(P)
+print(W_hebb @ P)  # [[ 0.4 -0.4]]
+print(W_pinv @ P)  # [[ 1. -1.]]</code></pre></div>
+<div class="practice"><h4>Practice</h4><details><summary>1. Why does TPᵀ equal TP⁺ when the columns of P are orthonormal?</summary><p>PᵀP=I, so P⁺=(PᵀP)⁻¹Pᵀ=Pᵀ.</p></details><details><summary>2. For p¹=[1,0], p²=[1,1], t¹=1,t²=2, find the Hebb and inverse weights.</summary><p>Hebb gives [3,2], outputs [3,5]. The equations w₁=1 and w₁+w₂=2 yield [1,1] for exact recall.</p></details><details><summary>3. How do you know an autoassociative pseudoinverse retains a stored pattern?</summary><p>WP=PP⁺P=P by a Moore–Penrose identity, so each stored column is unchanged before thresholding.</p></details></div>
