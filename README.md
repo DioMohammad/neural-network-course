@@ -51,7 +51,7 @@ Source artifacts and local fonts are packaged for portability. The font license 
 
 ## Scope and sources
 
-Version 1.0 covers the supplied lecture slides for Chapters 0–8 by Mohammad Chiniforoushan (Faculty of Aerospace Engineering, Space Engineering Group), with independently authored explanations and examples. The original slide PDFs remain the authoritative course references; this companion is not an official publication. It deliberately omits Chapters 9–11 until the next course edition. MathML rendering is intended for modern browsers.
+Version 1.0 covers the supplied lecture slides for Chapters 0–8 by Mohammad Chiniforoushan (Faculty of Aerospace Engineering, Space Engineering Group), with independently authored explanations and examples. The original slide PDFs remain the authoritative course references; this companion is not an official publication. It deliberately omits Chapters 9–13 until the next course edition. MathML rendering is intended for modern browsers.
 
 ## File structure
 
