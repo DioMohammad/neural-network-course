@@ -31,7 +31,9 @@ try {
         if((rtl?b.right-a.left:a.right-b.left)>1) issues.push('header overlap');
       }
       for(const el of document.querySelectorAll('pre, textarea, .formula, .numeric, input[type=range]')){
-        if(getComputedStyle(el).direction !== 'ltr') issues.push(el.tagName+' direction');
+        // The console initially shows a localized status, whereas code stays LTR.
+        const expected = el.id==='console' && rtl ? 'rtl' : 'ltr';
+        if(getComputedStyle(el).direction !== expected) issues.push((el.id||el.tagName)+' direction');
       }
       for(const el of document.querySelectorAll('.bar,.chapter summary,.btn,.formula,.choice,.sheet,.panel,h1')){
         if(el.scrollWidth > el.clientWidth + 2) issues.push(el.outerHTML.slice(0,70));
@@ -82,6 +84,26 @@ try {
   await page.fill('#editor','print(123)');
   await toggle();
   assert.equal(await page.inputValue('#editor'),'print(123)');
+  await go('play');
+  await page.selectOption('#gate','XOR');
+  await page.selectOption('#architecture',{index:1});
+  await page.click('#train');
+  const weights=()=>page.locator('input[type=range]').evaluateAll(inputs=>inputs.map(input=>input.value));
+  const trained=await weights();
+  await toggle();
+  assert.deepEqual(await weights(),trained);
+  assert.equal(await page.inputValue('#gate'),'XOR');
+  assert.equal(await page.locator('#architecture').evaluate(el=>el.selectedIndex),1);
+  await page.setViewportSize({width:360,height:720});
+  await page.click('#menu');
+  await page.click('nav a[href="#course"]');
+  await page.click('#unit0 summary');
+  await toggle();
+  assert(await page.locator('#unit0').evaluate(el=>el.open));
+  await page.click('#theme');
+  await toggle();
+  assert.equal(await page.getAttribute('html','data-theme'),'dark');
+  await measure('fa',360,'dark');
   assert.deepEqual(errors,[]);
   console.log('Language switching, numeric entry, grading and editor checks passed');
 } finally {
