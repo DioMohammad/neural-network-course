@@ -2,7 +2,7 @@
 
 [Open the interactive course](https://diomohammad.github.io/neural-network-course/)
 
-An English and Persian self-study course with 28 lessons, adjustable examples, a second worked case per lesson, a training playground, Python exercises and a searchable formula sheet. The lessons combine explanations, derivations, guided calculations, projects and six interactive experiments in the course itself.
+An English and Persian self-study course with 54 lessons, worked and adjustable examples, a training playground, Python exercises and a searchable formula sheet. The lessons combine explanations, derivations, guided calculations, projects and six interactive experiments in the course itself.
 
 ## Language
 
@@ -12,7 +12,7 @@ The Persian interface uses locally hosted [Vazirmatn](https://github.com/rastike
 
 ## Study path
 
-Each lesson has three conceptual questions and two calculations. A chapter exam samples six questions from its two lessons. The final exam draws one question per lesson. The guided path advances at 80%. All material stays available for independent study. Retakes vary numbers and answer order. Best scores and attempt counts stay in this browser. Progress export and import move those records between devices. Scores are self-assessment data and are editable by the learner.
+Chapters have two to six lessons according to their topics. Each lesson has three graded questions. The original calculation lessons also include two numeric questions. A chapter exam draws two questions from every lesson in that chapter. The final exam draws one question per lesson. The guided path advances at 80%. All material stays available for independent study. Retakes vary numbers and answer order. Best scores and attempt counts stay in this browser. Progress export and import move those records between devices. Scores are self-assessment data and are editable by the learner.
 
 | Chapters | Topics |
 | --- | --- |
@@ -37,7 +37,7 @@ The lesson pages, scores and playground work without external APIs. Running edit
 ## Develop
 
 - Edit index.html and assets/academy.css for the course shell, assets/lessons.js for course data, assets/lessons-fa.js for Persian content (keep IDs and the correct option in the first position), and assets/academy.js for navigation and assessment logic.
-- The teaching text lives in assets/teaching-*.js. Each entry matches the lesson ID and keeps English first and Persian second. Experiment views and their simulation code live in assets/experiment-markup.js and assets/experiments.js.
+- The teaching text lives in assets/teaching-*.js. The chapter order and section assignments live in assets/curriculum.js, and the new lessons’ worked examples and assessments live in assets/topic-exercises.js. English precedes Persian in each entry. Keep lesson IDs stable for bookmarks and stored grades. Experiment views and their simulation code live in assets/experiment-markup.js and assets/experiments.js.
 - handbook.html forwards bookmarks from the former reader into the live course. The historical template and chapter sources remain in src/.
 - Run npm test with Node and Python 3 on PATH. The tests exercise the lesson experiments, generated exams, teaching coverage, Python arithmetic and legacy lesson routes. Set PYTHON to override the Python executable.
 - Keep relative asset URLs for hosting at a GitHub Pages project subpath.

@@ -62,7 +62,7 @@ try {
     for(const width of [320,390,600,768,1024,1366]){
       await page.setViewportSize({width,height:840});
       const routes=['course','practice','formulas','play','lab/23','progress','quiz/final','lesson0','lesson27'];
-      if(width===320)for(let i=1;i<27;i++)routes.push('lesson'+i);
+      if(width===320)for(let i=1;i<54;i++)if(i!==27)routes.push('lesson'+i);
       for(const route of routes){
         await go(route);
         if(route==='course')await page.locator('.chapter').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
@@ -82,11 +82,22 @@ try {
   await page.click('.show-answer summary');
   assert(await page.locator('.show-answer').evaluate(el=>el.open));
   await go('lesson27/2');
+  assert.match(page.url(),/#lesson51\/2$/);
   assert(await page.locator('#part-2').evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('a[href*="handbook.html"]').count(),0);
   await page.goto('http://127.0.0.1:8000/handbook.html#ch05-topic-8');
   await page.waitForURL('**/#lesson11');
-  assert.equal(await page.locator('.study-section').count(),3);
+  assert.equal(await page.locator('.study-section').count(),1);
+  await go('curriculum/9');
+  assert(await page.locator('#unit9').evaluate(el=>el.open));
+  assert.equal(await page.locator('#unit9 a[href^="#lesson"]').count(),6);
+  await go('lesson18/1');
+  assert.match(page.url(),/#lesson42\/1$/);
+  await go('quiz/chapter9');
+  assert.equal(await page.locator('fieldset').count(),12);
+  await go('quiz/lesson42');
+  assert.equal(await page.locator('fieldset').count(),3);
+  assert.equal(await page.locator('.numeric').count(),0);
   await go('quiz/lesson0');
   await page.locator('input[type=radio]').first().check();
   await page.locator('.numeric').first().fill('−۵٫۱۲');

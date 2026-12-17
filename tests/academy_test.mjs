@@ -8,9 +8,9 @@ const ui=read('assets/academy.js');
 new vm.Script(ui);
 const reads = fs.readdirSync(new URL('../assets/',import.meta.url))
   .filter(file=>file.startsWith('teaching-')).sort().map(file=>read('assets/'+file)).join('\n');
-vm.runInNewContext(reads+'\n'+read('assets/study.js')+'\n'+read('assets/lessons.js')+'\n'+read('assets/lessons-fa.js')+'\n'+ui.slice(0,ui.indexOf("$('#theme').onclick"))+
-  '\nObject.assign(this,{lessons,chapters,cases,keys,sample,code,teaching,legacyCourseRoute,torchLabs,clean,faLessons,faCases,faChapters,numberText,validNumber,createExam,localizedQuestions,lang(v){fa=v;localeData()}})',sandbox);
-const {lessons,chapters,cases,keys,sample,code,teaching,legacyCourseRoute,torchLabs,clean,faLessons,faCases,faChapters,numberText,validNumber,createExam,localizedQuestions,lang}=sandbox;
+vm.runInNewContext(reads+'\n'+read('assets/topic-exercises.js')+'\n'+read('assets/curriculum.js')+'\n'+read('assets/study.js')+'\n'+read('assets/lessons.js')+'\n'+read('assets/lessons-fa.js')+'\n'+ui.slice(0,ui.indexOf("$('#theme').onclick"))+
+  '\nObject.assign(this,{lessons,chapters,cases,keys,sample,code,teaching,legacyCourseRoute,torchLabs,clean,lessonOrder,chapterLessons,lessonInfo,scorePercent,faLessons,faCases,faChapters,numberText,validNumber,createExam,localizedQuestions,lang(v){fa=v;localeData()}})',sandbox);
+const {lessons,chapters,cases,keys,sample,code,teaching,legacyCourseRoute,torchLabs,clean,lessonOrder,chapterLessons,lessonInfo,scorePercent,faLessons,faCases,faChapters,numberText,validNumber,createExam,localizedQuestions,lang}=sandbox;
 assert.equal(faLessons.length,lessons.length);
 assert.equal(faChapters.length,chapters.length);
 assert.equal(faCases.length,cases.length);
@@ -42,7 +42,19 @@ lang(false);
 assert.equal(chapters.length,14);
 assert.equal(lessons.length,28);
 assert.equal(cases.length,28);
-assert.equal(keys.length,43);
+assert.equal(lessonOrder.length,54);
+assert.equal(keys.length,69);
+assert.deepEqual(Array.from(chapterLessons,ids=>ids.length),[2,3,4,3,4,4,4,5,3,6,4,4,2,6]);
+assert.deepEqual(Array.from(keys.slice(0,3)),['lesson0','lesson1','chapter0']);
+assert.equal(scorePercent(43,54),79);
+assert.equal(scorePercent(44,54),81);
+assert.equal(new Set(lessonOrder).size,lessonOrder.length);
+for(const [source,sections] of teaching.entries()){
+ const assigned=lessonOrder.flatMap(id=>lessonInfo[id].source===source?Array.from(lessonInfo[id].parts):[]);
+ assert.deepEqual(Array.from(assigned).sort((a,b)=>a-b),Array.from(sections.keys()),'teaching '+source);
+}
+assert.equal(legacyCourseRoute('lesson18/1'),'lesson42/1');
+assert.equal(legacyCourseRoute('lesson17/experiment'),'lesson41/experiment');
 const python=[];
 assert.equal(teaching.length,28);
 assert.equal(legacyCourseRoute('ch05-topic-8'),'lesson11');
@@ -74,8 +86,9 @@ for (const [i,l] of lessons.entries()){
 }
 for(const k of keys)for(let attempt=0;attempt<10;attempt++){
   const test=sample(k,attempt);
-  assert.equal(test.length,k==='final'?28:k.startsWith('lesson')?5:6);
-  assert.equal(new Set(test.map(q=>q.i)).size,k==='final'?28:k.startsWith('lesson')?1:2);
+  const expected=k==='final'?lessonOrder:k.startsWith('lesson')?[Number(k.slice(6))]:chapterLessons[Number(k.slice(7))];
+  assert.deepEqual(new Set(test.map(q=>q.i)),new Set(expected));
+  assert.equal(test.length,k==='final'?54:k.startsWith('lesson')?(Number(k.slice(6))<28?5:3):2*expected.length);
   for(const q of test){
     assert(q.options?q.options.includes(q.answer):Number.isFinite(q.answer));
     assert(!/\dN\b|\bN\b/.test(q.prompt),q.prompt);
@@ -93,4 +106,4 @@ for script in list(torch.values()) + snippets:
     ast.parse(script)
 `],{input:JSON.stringify([python,torchLabs,snippets]),encoding:'utf8'});
 assert.equal(check.status,0,check.stderr||String(check.error));
-console.log('PASS: 430 bilingual sessions, 43 assessments, 252 Python calculations, PyTorch syntax and teaching content.');
+console.log('PASS: 54 lessons, 69 assessments, 690 bilingual sessions, all teaching sections, and 252 Python calculations.');

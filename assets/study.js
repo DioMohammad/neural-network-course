@@ -1,16 +1,28 @@
 'use strict';
 
-const experimentLessons = {4:'neuron', 6:'hamming', 9:'boundary', 13:'memory', 15:'descent', 17:'lms'};
 const paperTopics = [
- [0,0,0,1,1], [0,0,0,0,0,0,1], [0,0,0,1,1,1], [0,0,0,0,1,1],
- [0,0,0,0,1,1], [0,0,0,0,0,0,1,1,1,1], [0,0,0,0,1,0,1],
- [0,0,0,0,0,1,1,1,1,1], [0,0,0,0,0,1,1,1]
+ [0,0,0,1,1], [28,28,2,2,28,28,3], [29,29,4,5,30,30], [31,31,31,6,7,7],
+ [8,9,8,32,33,9], [34,34,34,10,10,10,35,35,11,11], [12,12,12,12,13,36,37],
+ [38,38,38,14,14,14,39,39,15,40], [16,16,16,16,16,17,41,41]
 ];
 function legacyCourseRoute(hash) {
- const match = /^ch(0[0-9]|1[0-3])(?:-topic-(\d+))?$/.exec(hash);
- if(match) {
-  const chapter = Number(match[1]);
-  return 'lesson' + (chapter * 2 + (paperTopics[chapter]?.[Number(match[2])] ?? 0));
+ const chapterLink = /^ch(0[0-9]|1[0-3])(?:-topic-(\d+))?$/.exec(hash);
+ if(chapterLink) {
+  const chapter = Number(chapterLink[1]);
+  return 'lesson' + (paperTopics[chapter]?.[Number(chapterLink[2])] ?? chapterLessons[chapter][0]);
+ }
+ const oldPart = /^lesson(\d+)\/(\d+|experiment|project)$/.exec(hash);
+ if(oldPart && Number(oldPart[1]) < lessons.length){
+  const source = Number(oldPart[1]), part = oldPart[2];
+  const chapter = lessonInfo[source].chapter;
+  if(part === 'project') return 'lesson'+chapterLessons[chapter].at(-1)+'/project';
+  if(part === 'experiment'){
+   if(source===15)return 'lesson39/experiment';
+   if(source===17)return 'lesson41/experiment';
+  } else {
+   const target = sectionLesson(source,Number(part));
+   if(target!==undefined)return 'lesson'+target+'/'+part;
+  }
  }
  return /^reference(?:-topic-\d+)?$/.test(hash) ? 'formulas' : hash;
 }
@@ -34,10 +46,10 @@ const chapterProjects = {
 
 function lessonReading(i) {
  const language = Number(fa);
- const sections = teaching[i];
+ const {source,parts,chapter} = lessonInfo[i];
+ const sections = teaching[source];
  const experiment = experimentLessons[i];
- const chapter = i >> 1;
- const project = i % 2 && chapterProjects[chapter];
+ const project = chapterLessons[chapter].at(-1)===i && chapterProjects[chapter];
  const sectionLabel = tr('In this lesson', 'در این درس');
  const projectLabel = tr('Apply what you learned', 'یادگیری‌ات را به کار ببر');
  const labLabel = tr('Interactive experiment', 'آزمایش تعاملی');
@@ -45,7 +57,8 @@ function lessonReading(i) {
    ? tr('Supplementary chapter based on the tensors notebook.', 'فصل تکمیلی بر پایهٔ نوت‌بوک تنسورها.')
    : tr('Lecture source', 'منبع درس') + ' · <bdi dir="ltr">Ch' + chapter + '.pdf</bdi>';
  const jump = (target, title) => '<li><a href="#lesson'+i+'/'+target+'">'+escapeText(title)+'</a></li>';
- const article = sections.map((section, index) => {
+ const article = parts.map(index => {
+  const section = sections[index];
   const title = escapeText(section.title[language]);
   const paragraphs = section.body[language].map(p=>'<p>'+escapeText(p)+'</p>').join('');
   const math = (section.math ?? []).map(m=>'<div class="formula" dir="ltr">'+escapeText(m)+'</div>').join('');
@@ -55,17 +68,17 @@ function lessonReading(i) {
    escapeText(section.a[language])+'</p></details></details>' : '';
   return '<section class="study-section copy" id="part-'+index+'" tabindex="-1"><h2>'+title+'</h2>'+paragraphs+math+code+check+'</section>';
  }).join('');
- const links = sections.map((section,index)=>jump(index,section.title[language])).join('')
+ const links = parts.map(index=>jump(index,sections[index].title[language])).join('')
   + (experiment ? jump('experiment',labLabel) : '')
   + jump('example',tr('Worked examples and practice','مثال‌های حل‌شده و تمرین'))
   + (project ? jump('project',projectLabel) : '');
- const source = '<p class="study-source muted">'+reference+(notebookSources[i]
-  ? ' · '+tr('Notebooks','نوت‌بوک‌ها')+' <bdi dir="ltr">'+escapeText(notebookSources[i])+'</bdi>' : '')+'</p>';
+ const attribution = '<p class="study-source muted">'+reference+(notebookSources[source]
+  ? ' · '+tr('Notebooks','نوت‌بوک‌ها')+' <bdi dir="ltr">'+escapeText(notebookSources[source])+'</bdi>' : '')+'</p>';
  const projectBlock = project ? '<section class="panel study-project" id="part-project" tabindex="-1"><h2>'+projectLabel+
   '</h2><h3>'+escapeText(project[language*2])+'</h3><p>'+escapeText(project[language*2+1])+'</p></section>' : '';
  return {
   content: '<section class="study-outline" aria-label="'+sectionLabel+'"><h2>'+sectionLabel+'</h2><ol>'+links+'</ol></section>'+
    article+(experiment ? '<section id="part-experiment" tabindex="-1">'+experimentMarkup[experiment][language]+'</section>' : ''),
-  footer: projectBlock+source
+  footer: projectBlock+attribution
  };
 }
