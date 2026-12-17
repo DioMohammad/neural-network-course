@@ -155,7 +155,7 @@ html[dir=rtl] #net{transform:scaleX(-1)}
 html[dir=rtl] .stat{font-size:13px}
 html[dir=rtl] .choice{align-items:flex-start}
 html[dir=rtl] .choice input{margin-top:8px}
-pre,textarea,.numeric,.formula,.result,#nv,#v0,#v1,#v2,input[type=range],canvas{direction:ltr;unicode-bidi:isolate}
+pre,textarea,.numeric,.formula,.result,#nv,#v0,#v1,#v2,input[type=range],#plot{direction:ltr;unicode-bidi:isolate}
 pre,textarea,.numeric{text-align:left}
 pre#console:dir(rtl){direction:rtl;text-align:right;font-family:Vazirmatn,Tahoma,sans-serif}
 html[dir=rtl] .numeric:placeholder-shown{text-align:right}

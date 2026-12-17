@@ -25,6 +25,17 @@ try {
       const root = document.documentElement;
       if(root.lang !== lang || root.dir !== (rtl?'rtl':'ltr')) issues.push('document direction');
       if(root.scrollWidth > root.clientWidth + 1) issues.push('page overflow');
+      const art = document.querySelector('#net');
+      if(art){
+        const image = art.getBoundingClientRect();
+        const title = document.querySelector('.hero h1').getBoundingClientRect();
+        const links = document.querySelector('.hero .links').getBoundingClientRect();
+        if(innerWidth>600){
+          const center = r => (r.left+r.right)/2;
+          const gap = (center(image)-center(title)) * (rtl?-1:1);
+          if(gap < root.clientWidth*0.25) issues.push('hero art on text side');
+        }else if(image.top < links.bottom-6) issues.push('hero art overlaps actions');
+      }
       const controls = [...document.querySelectorAll('.bar > *')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
       for(let j=1;j<controls.length;j++){
         const a=controls[j-1], b=controls[j];
