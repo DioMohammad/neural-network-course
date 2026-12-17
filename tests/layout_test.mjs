@@ -71,6 +71,9 @@ try {
     }
     console.log(lang+' layout checks passed');
   }
+  await go('lesson0/example');
+  assert.equal(await page.locator('#n').inputValue(),'4');
+  assert.equal(await page.locator('#outputs .result').count(),2);
   await go('lesson6/experiment');
   assert.equal(await page.locator('#part-experiment').count(),1);
   await page.click('[data-action=step]');

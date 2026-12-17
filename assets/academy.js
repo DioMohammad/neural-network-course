@@ -150,9 +150,9 @@ function workshop(i,experimentState){
  const labCode=torchLabs[i];
  const summary=(lessonInfo[i].parts.includes(0)||i===4)?l.text:'';
  const caseExample=focusedCases[i]?.[Number(fa)]??examples[i];
- const examplesPanel=l.example
+ const examplesPanel=l.workedExample
   ? `<section class="sheet" id="part-example" tabindex="-1">
-     <h2>${tr('Worked example','مثال حل‌شده')}</h2><p>${escapeText(l.example)}</p>
+     <h2>${tr('Worked example','مثال حل‌شده')}</h2><p>${escapeText(l.workedExample)}</p>
     </section>`
   : `<section class="sheet" id="part-example" tabindex="-1"><h2>${tr('Worked example','مثال حل‌شده')}</h2><p id="scenario"></p>
      <label for="n" class="spread group">${tr('Change the input','تغییر ورودی')} <b id="nv"></b></label><input id="n" type="range" min="1" max="9" value="4">

@@ -102,7 +102,7 @@ function localizedUnits(language) {
   const {source,title} = lessonInfo[id];
   const extra = topicExercises[id]?.[language];
   items[id] = extra
-   ? {title:title[language],example:extra[0],questions:extra.slice(1)}
+   ? {title:title[language],workedExample:extra[0],questions:extra.slice(1)}
    : {...base[source],title:title?.[language] ?? base[source].title};
   const adjustment = revisedQuestions[id]?.[language];
   if(adjustment)items[id].questions = items[id].questions.map((q,j)=>adjustment[j]??q);
