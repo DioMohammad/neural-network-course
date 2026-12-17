@@ -213,3 +213,76 @@ html[dir=rtl] .result{text-align:right}
  .spread select,.spread input[type=search]{width:100%}
  .sheet,fieldset,.panel{padding:16px}
 }
+
+.study-outline {
+ margin: 24px 0 34px;
+ padding: 18px 24px;
+ background: var(--soft);
+ border-radius: 14px;
+}
+.study-outline h2 { font-size: 19px }
+.study-outline ol { margin: 9px 0 0; padding-inline-start: 24px }
+.study-outline li + li { margin-top: 6px }
+.study-section {
+ margin: 30px 0;
+ padding-top: 22px;
+ border-top: 1px solid var(--rule);
+}
+.study-section h2, .study-project h2 { margin: 0 0 13px }
+.study-section, [id^="part-"] { scroll-margin-block-start: 16px }
+[id^="part-"]:focus { outline: none }
+.study-recap {
+ border-inline-start: 3px solid var(--accent);
+ padding-inline-start: 14px;
+}
+.study-project { margin-top: 26px }
+.study-source { margin-top: 16px }
+.understanding { background: var(--paper); font-size: 0.94em }
+.show-answer { margin-top: 10px }
+.experiment canvas {
+ display: block;
+ width: 100%;
+ height: auto;
+ margin: 16px auto;
+ border-radius: 9px;
+}
+.experiment :is(.control-grid,.memory-controls,.actions,.lab-actions,.metrics) {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 12px;
+ margin-block: 14px;
+}
+.experiment .control-grid > label { flex: 1 1 135px; min-width: 0 }
+.experiment input[type=range] { margin-block: 8px; max-width: 100% }
+.experiment :is(.lab-actions,.actions) button { display: inline-flex }
+.experiment [data-value], .experiment [data-output]:not([data-output=winner],[data-output=status]) {
+ direction: ltr;
+ unicode-bidi: isolate;
+ font-variant-numeric: tabular-nums;
+}
+.experiment [data-grid] {
+ display: grid;
+ grid-template-columns: repeat(5, 1fr);
+ width: min(154px, 100%);
+ aspect-ratio: 1;
+ direction: ltr;
+ gap: 3px;
+ margin-top: 6px;
+}
+.experiment [data-grid] > * {
+ height: auto;
+ min-height: 0;
+ min-width: 0;
+ padding: 0;
+ border: 1px solid var(--rule);
+ border-radius: 4px;
+ background: var(--light);
+}
+.experiment [data-grid] > .on { background: var(--accent) }
+.experiment [data-grid] > .wrong { border: 2px solid #e8a43c }
+.experiment .memory-board { display: flex; gap: 12px; flex-wrap: wrap; margin-block: 14px }
+.experiment .memory-board > * { flex: 1 1 120px }
+@media (max-width: 600px) {
+ .study-outline { padding: 16px }
+ .study-section { margin: 22px 0; padding-top: 17px }
+}

@@ -46,7 +46,7 @@ try {
         const expected = el.id==='console' && rtl ? 'rtl' : 'ltr';
         if(getComputedStyle(el).direction !== expected) issues.push((el.id||el.tagName)+' direction');
       }
-      for(const el of document.querySelectorAll('.bar,.chapter summary,.btn,.formula,.choice,.sheet,.panel,h1')){
+      for(const el of document.querySelectorAll('.bar,.chapter summary,.btn,.formula,.choice,.sheet,.panel,.study-section,.study-outline,.memory-board,h1')){
         if(el.scrollWidth > el.clientWidth + 2) issues.push(el.outerHTML.slice(0,70));
       }
       return issues;
@@ -71,6 +71,22 @@ try {
     }
     console.log(lang+' layout checks passed');
   }
+  await go('lesson6/experiment');
+  assert.equal(await page.locator('#part-experiment').count(),1);
+  await page.click('[data-action=step]');
+  assert.equal(await page.textContent('[data-output=state]'),'[3.5, 1]');
+  await toggle();
+  assert.equal(await page.textContent('[data-output=state]'),'[3.5, 1]');
+  await toggle();
+  await page.click('.understanding summary');
+  await page.click('.show-answer summary');
+  assert(await page.locator('.show-answer').evaluate(el=>el.open));
+  await go('lesson27/2');
+  assert(await page.locator('#part-2').evaluate(el=>document.activeElement===el));
+  assert.equal(await page.locator('a[href*="handbook.html"]').count(),0);
+  await page.goto('http://127.0.0.1:8000/handbook.html#ch05-topic-8');
+  await page.waitForURL('**/#lesson11');
+  assert.equal(await page.locator('.study-section').count(),3);
   await go('quiz/lesson0');
   await page.locator('input[type=radio]').first().check();
   await page.locator('.numeric').first().fill('−۵٫۱۲');

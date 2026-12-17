@@ -1,10 +1,7 @@
-/* Logic smoke test: exercises the real interaction handlers using a mocked DOM
-   and canvas. Does not verify browser layout or actual canvas rendering. */
+/* Exercise the shared experiment handlers with a mock DOM and canvas. */
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import vm from 'node:vm';
-import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 class El {
  constructor({dataset={},type='',value='',id=''}={}) { this.dataset=dataset;this.type=type;this.value=value;this.id=id;this.textContent='';this.children=[];this.handlers={};this.style={};this.attrs={};this.classList={toggle(){},contains(){return false;}};this.map={}; }
  querySelector(s){return this.map[s]??null;}
@@ -40,14 +37,10 @@ const labs=[
  setupLab('lms',{alpha:['range',.05]},['weights','k','loss'],['step','ten','reset'])
 ];
 const doc=new El();
-doc.documentElement=new El();
 doc.createElement=()=>new El();
-['#theme','#print','#sidebar','#nav-toggle','#search','#search-results','#progress-value','#progress-bar','#home'].forEach(s=>doc.map[s]=new El({id:s.slice(1)}));
-doc.map['[data-lab]']=labs;
-const complete=new El({dataset:{complete:'00'}});doc.map['[data-complete]']=[complete];
-const store=new Map();
-const window={innerHeight:1000,addEventListener:noop};
-vm.runInNewContext(await fs.readFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'../assets/course.js'),'utf8'),{document:doc,window,localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},console,requestAnimationFrame:noop,Math,setTimeout:noop});
+const scope={document:doc,labs};
+const engine=await fs.readFile(new URL('../assets/experiments.js',import.meta.url),'utf8');
+vm.runInNewContext(engine+'\nlabs.forEach(lab=>mountExperiment(lab,en=>en));',scope);
 const out=(l,k)=>l.querySelector('[data-output="'+k+'"]').textContent;
 const set=(l,k,v)=>{const e=l.querySelector('[data-field="'+k+'"]');e.value=String(v);e.fire(e.type==='range'?'input':'change');};
 const click=(l,k)=>l.querySelector('[data-action="'+k+'"]').fire('click');
@@ -57,6 +50,6 @@ click(labs[2],'step');assert.equal(out(labs[2],'state'),'[3.5, 1]');
 labs[3].querySelector('[data-grid="input"]').children[0].fire('click');assert.equal(out(labs[3],'before'),1);set(labs[3],'rule','pinv');click(labs[3],'reset');assert.equal(out(labs[3],'after'),0);
 click(labs[4],'ten');assert.equal(out(labs[4],'k'),10);assert.equal(out(labs[4],'status'),'Stable');set(labs[4],'alpha',.5);assert.equal(out(labs[4],'status'),'Unstable');
 click(labs[5],'step');assert.equal(out(labs[5],'weights'),'0.4 / 0.4');assert.equal(out(labs[5],'k'),1);
-complete.fire('click');assert.equal(doc.map['#progress-value'].textContent,'1/9');assert.deepEqual(JSON.parse(store.get('nn-course:completed')),['00']);
-doc.map['#theme'].fire('click');assert.equal(doc.documentElement.dataset.theme,'dark');
-console.log('PASS: six lab interaction handlers, chapter progress, theme storage.');
+const state=labs[2].experimentSnapshot();
+assert.deepEqual(JSON.parse(JSON.stringify(state.state)),[[4,2],[3.5,1]]);
+console.log('PASS: six lesson experiment handlers and saved experiment state.');

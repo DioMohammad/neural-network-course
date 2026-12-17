@@ -37,7 +37,6 @@ const pad=n=>String(n).padStart(2,'0');
 const button=(href,label,primary=false)=>`<a class="btn ${primary?'primary':''}" href="#${href}">${label}</a>`;
 const back=()=>'<a class="back" href="#course">'+icon('back')+tr(' Course overview',' نمای کلی دوره')+'</a>';
 const chapterLabel=i=>tr('Chapter '+pad(i),'فصل '+digits(i));
-const book=(i)=>'handbook.html#ch'+pad(i>>1)+'-topic-'+units[i].topic;
 const note=i=>i===12?tr('Independent bridge lesson','درس تکمیلی مستقل'):'';
 function read(k,d){try{return JSON.parse(localStorage.getItem('nn-course:'+k))??d}catch{return d}}
 function save(k,d){try{localStorage.setItem('nn-course:'+k,JSON.stringify(d))}catch{$('#warning').textContent=tr('Storage unavailable. Export progress before closing this tab.','ذخیره‌سازی در دسترس نیست. پیش از بستن صفحه از پیشرفت خود خروجی بگیر.')}}
@@ -108,7 +107,7 @@ function drawArt(){
 }
 const pages=[['course','Course'],['play','Playground'],['lab','Python Lab'],['practice','Practice'],['formulas','Formulas'],['progress','Progress']];
 const faPages=['دوره','شبیه‌ساز','آزمایشگاه پایتون','تمرین','فرمول‌ها','پیشرفت'];
-const faTools=['شبیه‌ساز شبکه','آزمایشگاه پایتون','بانک سؤالات','برگهٔ فرمول‌ها','راهنمای مصور (انگلیسی)'];
+const faTools=['شبیه‌ساز شبکه','آزمایشگاه پایتون','بانک سؤالات','برگهٔ فرمول‌ها'];
 function home(){
  const resume=keys.includes(last)&&!passed(last)?last:next();
  const started=Object.keys(scores).length||last!=='lesson0';
@@ -126,7 +125,7 @@ function home(){
  <div class="chapter">${row('final',tr('Final exam · 28 questions','آزمون جامع · ۲۸ سؤال'))}</div>
  </section><aside><section class="panel"><div class="progressHead"><h3>${tr("Your progress","پیشرفت شما")}</h3><b>${percent(Math.round(n/28*100))}</b></div>
  <div class="track"><i style="width:${n/28*100}%"></i></div><small>${tr(n+' of 28 lessons passed', 'قبولی در '+digits(n)+' درس از ۲۸ درس')}</small><a class="btn full" href="#progress">${tr("View progress","مشاهدهٔ پیشرفت")} ${icon('arrow',16)}</a></section>
- <section class="panel"><h3>${tr("Study tools","ابزارهای یادگیری")}</h3>${[['play','play','Network playground'],['code','lab','Python lab'],['test','practice','Question bank'],['math','formulas','Formula sheet'],['book','handbook','Illustrated handbook']].map(([k,p,t],i)=>`<a class="tool" href="${p==='handbook'?'handbook.html':'#'+p}"><span class="tile c${i%4}">${icon(k)}</span>${tr(t,faTools[i])}${icon('right',16)}</a>`).join('')}</section>
+ <section class="panel"><h3>${tr("Study tools","ابزارهای یادگیری")}</h3>${[['play','play','Network playground'],['code','lab','Python lab'],['test','practice','Question bank'],['math','formulas','Formula sheet']].map(([k,p,t],i)=>`<a class="tool" href="#${p}"><span class="tile c${i%4}">${icon(k)}</span>${tr(t,faTools[i])}${icon('right',16)}</a>`).join('')}</section>
  <p class="muted">${tr("Study at your own pace. Pass each quiz with 80% to advance on the guided path. All lessons are open for review.","برای رفتن به مرحلهٔ بعد، دست‌کم ۸۰٪ نمرهٔ آزمون را بگیر. همهٔ درس‌ها برای مرور در دسترس‌اند.")}</p></aside></div>`;
  drawArt();
 }
@@ -134,13 +133,15 @@ function row(k,title){
  return `<a class="row" href="#${route(k)}"><span>${title}</span>${scores[k]?`<small class="${passed(k)?'good':'wrong'}">${percent(scores[k].best)}${passed(k)?' ✓':''}</small>`:''}${icon('right',16)}</a>`;
 }
 const code=(l,n)=>'n = '+n+'\n'+l.python;
-function workshop(i){
+function workshop(i,experimentState){
  const l=units[i],j=i>>1;
+ const reading=lessonReading(i);
  last='lesson'+i;save('location',last);
- main.innerHTML=`<div class="narrow">${back()}<div class="eyebrow">${chapterLabel(j)} · ${tr("Lesson "+(1+i%2)+" of 2","درس "+digits(1+i%2)+" از ۲")} ${note(j)?' · '+note(j):''}</div>
- <h1>${l.title}</h1><article class="copy"><p>${l.text}</p><div class="formula">${l.formula}</div><p>${l.takeaway}</p></article>
- ${i<18?`<a class="flex" href="${book(i)}">${tr("Explore the illustrated chapter","مطالعهٔ فصل در راهنمای مصور (انگلیسی)")} ${icon('arrow')}</a>`:''}
- <section class="sheet"><h2>${tr("Worked example","مثال حل‌شده")}</h2><p id="scenario"></p>
+ main.innerHTML=`<div class="narrow" data-reading="${i}">${back()}<div class="eyebrow">${chapterLabel(j)} · ${tr("Lesson "+(1+i%2)+" of 2","درس "+digits(1+i%2)+" از ۲")} ${note(j)?' · '+note(j):''}</div>
+ <h1>${l.title}</h1><p class="lead">${l.text}</p>
+ ${reading.content}
+ <div class="formula">${l.formula}</div><p class="study-recap">${l.takeaway}</p>
+ <section class="sheet" id="part-example" tabindex="-1"><h2>${tr("Worked example","مثال حل‌شده")}</h2><p id="scenario"></p>
  <label for="n" class="spread group">${tr("Change the input","تغییر ورودی")} <b id="nv"></b></label><input id="n" type="range" min="1" max="9" value="4">
  <div class="cols" id="outputs" aria-live="polite"></div><pre id="steps"></pre>
  <a href="#lab/${i}" id="try">${tr("Edit in Python Lab →","ویرایش در آزمایشگاه پایتون ←")}</a></section>
@@ -148,6 +149,7 @@ function workshop(i){
  ${torchLabs[i]?'<details class="extra"><summary>'+tr('PyTorch implementation · run locally','پیاده‌سازی با PyTorch روی رایانه')+'</summary><p>'+tr('Requires a Python environment with PyTorch installed.','برای اجرا، پایتون و کتابخانهٔ PyTorch باید نصب باشند.')+'</p><pre>'+escapeText(torchLabs[i])+'</pre><button id="torch">'+tr('Download PyTorch example','دریافت مثال PyTorch')+'</button></details>':''}
  <h2 style="margin-top:32px">${tr("Try it yourself","خودت حل کن")}</h2><p class="group">${fmt(l.context,7)} ${tr("Find both results before opening the solution.","پیش از دیدن راه‌حل، هر دو مقدار را حساب کن.")}</p>
  <details class="extra"><summary>${tr("Show solution","نمایش راه‌حل")}</summary>${explain(l,7)}</details>
+ ${reading.footer}
  <div class="links">${button('quiz/lesson'+i,tr('Take lesson quiz ','آزمون درس ')+icon('arrow'),true)}${passed('lesson'+i)?button(route(keys[keys.indexOf('lesson'+i)+1]),tr('Continue','ادامه')):'<small>'+tr('5 questions · 80% to pass','۵ سؤال · حدنصاب قبولی ۸۰٪')+'</small>'}</div></div>`;
  function update(){
   const n=+$('#n').value;
@@ -157,6 +159,8 @@ function workshop(i){
  }
  if(torchLabs[i])$('#torch').onclick=()=>download('torch-'+i+'.py',torchLabs[i]);
  $('#n').oninput=update;update();
+ const experiment = $('[data-lab]');
+ if(experiment) mountExperiment(experiment,tr,experimentState);
 }
 function explain(l,n){
  return '<pre>'+escapeText(code(l,n))+'</pre>'+l.calculate(n).map((v,k)=>l.labels[k]+' = <bdi dir="ltr">'+v+'</bdi>').join(' · ');
@@ -258,12 +262,28 @@ function practice(){
 const options=(list,id=-1)=>list.map((t,i)=>`<option value="${i}" ${i===id?'selected':''}>${digits(pad(i))} · ${t}</option>`).join('');
 function formulas(){
  main.innerHTML=`<div class="narrow">${back()}<h1>${tr("Formula sheet","برگهٔ فرمول‌ها")}</h1><p class="lead">${tr("Find an equation, then open its lesson to work through the numbers.","فرمول را پیدا کن و برای دیدن مثال عددی به درس مربوط به آن برو.")}</p>
- <div class="spread"><input id="find" aria-label="${tr('Search formulas','جست‌وجوی فرمول‌ها')}" placeholder="${tr('Search topic or symbol','جست‌وجوی موضوع یا نماد')}" type="search"><a href="handbook.html#reference">${tr("Detailed formula atlas ↗","راهنمای جامع فرمول‌ها (انگلیسی) ↗")}</a></div>
+ <div class="spread"><input id="find" aria-label="${tr('Search formulas','جست‌وجوی فرمول‌ها')}" placeholder="${tr('Search topic or symbol','جست‌وجوی موضوع یا نماد')}" type="search"></div>
  <div id="matches" class="group"></div></div>`;
  function show(){
   const normalize=s=>s.toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'');
   const q=normalize($('#find').value);
-  $('#matches').innerHTML=units.map((l,i)=>normalize([titles[i>>1],l.title,l.formula,l.text,l.takeaway,chapters[i>>1],lessons[i].title,lessons[i].formula,faChapters[i>>1],faLessons[i].title,faLessons[i].text,lessons[i].text].join(' ')).includes(q)?`<section class="panel"><div class="num">${chapterLabel(i>>1)}</div><h3>${l.title}</h3><div class="formula">${l.formula}</div><a href="#lesson${i}">${tr("Worked example →","مثال حل‌شده ←")}</a></section>`:'').join('')||tr('No matching formulas.','فرمولی با این مشخصات پیدا نشد.');
+  $('#matches').innerHTML=units.map((l,i)=>{
+   const rows=[{title:l.title,formula:l.formula,part:'example'}];
+   const language=Number(fa);
+   for(const [part,section] of teaching[i].entries()){
+    for(const formula of section.math??[])rows.push({title:section.title[language],formula,part});
+   }
+   const seen=new Set();
+   return rows.filter(r=>{
+    const term=normalize(r.formula);
+    if(seen.has(term))return false;
+    seen.add(term);
+    const section=teaching[i][r.part];
+    const searchText=[l.title,lessons[i].title,titles[i>>1],r.title,r.formula,...(section?.title??[])].join(' ');
+    return normalize(searchText).includes(q);
+   }).map(r=>`<section class="panel"><div class="num">${chapterLabel(i>>1)}</div><h3>${r.title}</h3>
+    <div class="formula">${escapeText(r.formula)}</div><a href="#lesson${i}/${r.part}">${tr("Read the explanation","خواندن توضیح")}</a></section>`).join('');
+  }).join('')||tr('No matching formulas.','فرمولی با این مشخصات پیدا نشد.');
  }
  $('#find').oninput=show;show();
 }
@@ -339,7 +359,7 @@ function playground(){
  ${tr(['Weight 1','Weight 2','Bias'],['وزن اول','وزن دوم','بایاس']).map((t,j)=>`<label class="spread" for="w${j}">${t}<b id="v${j}"></b></label><input id="w${j}" type="range" min="-8" max="8" step="0.1" value="${[1,1,-.5][j]}">`).join('')}
  <div class="flex"><button class="primary" id="train">${tr("Train one epoch","آموزش یک دور")}</button><button id="restart">${tr("Reset","بازنشانی")}</button></div></div></div>
  <p id="hint"></p><p id="truth" class="muted"></p></section>
- <h2>${tr("More experiments","آزمایش‌های بیشتر (انگلیسی)")}</h2><div class="panel group">${[['02',2,'Activation functions'],['03',2,'Decision boundary'],['03',3,'Hamming competition'],['06',5,'Associative memory'],['07',7,'Gradient descent'],['08',6,'Adaptive filtering']].map(([ch,t,label],i)=>`<a class="row" href="handbook.html#ch${ch}-topic-${t}">${tr(label,['توابع فعال‌سازی','مرز تصمیم','رقابت همینگ','حافظهٔ تداعی‌گر','نزول گرادیانی','فیلتر تطبیقی'][i])} ↗</a>`).join('')}</div></div>`;
+ <h2>${tr("Experiments in the lessons","آزمایش‌های داخل درس‌ها")}</h2><div class="panel group">${Object.entries(experimentLessons).map(([i])=>`<a class="row" href="#lesson${i}/experiment">${units[i].title} ${icon('arrow',16)}</a>`).join('')}</div></div>`;
  for(const el of main.querySelectorAll('input,select'))el.oninput=()=>plot();
  $('#restart').onclick=()=>{[1,1,-.5].forEach((v,i)=>$('#w'+i).value=v);plot()};
  $('#train').onclick=()=>plot(true);plot();
@@ -384,7 +404,7 @@ function pageLanguage(){
  $('nav').setAttribute('aria-label',tr('Main','منوی اصلی'));
  $('.skip').textContent=tr('Skip to content','رفتن به محتوا');
  $('#brandTitle').textContent=$('footer a').textContent=tr('Neural Networks','شبکه‌های عصبی');
- $('footer a:nth-child(2)').textContent=tr('Illustrated handbook','راهنمای مصور (انگلیسی)');
+ $('footer a:nth-child(2)').textContent=tr('Formula sheet','برگهٔ فرمول‌ها');
  $('footer a:last-child').textContent=tr('GitHub ↗','گیت‌هاب ↗');
 }
 function changeLanguage(){
@@ -412,13 +432,20 @@ function changeLanguage(){
 }
 function render(keep=false){
  stopPython();closeMenu();
- const hash=location.hash.slice(1)||'course';
- if(/^(ch0[0-8](-topic-\d+)?|reference.*)$/.test(hash)){location.replace('handbook.html#'+hash);return}
+ const raw=location.hash.slice(1)||'course';
+ const hash=legacyCourseRoute(raw);
+ if(hash!==raw) history.replaceState(null,'','#'+hash);
  if(hash==='main'&&!keep&&$('h1')){main.focus();return}
  const [id,k,x]=hash.split('/');
  const active=id==='quiz'?'practice':pages.some(p=>p[0]===id)?id:'course';
  $('nav').innerHTML=pages.map(([slug,t],i)=>`<a href="#${slug}" ${active===slug?'class="active" aria-current="page"':''}>${tr(t,faPages[i])}</a>`).join('');
- if(/^lesson\d+$/.test(id)&&keys.includes(id))workshop(+id.slice(6));
+ if(/^lesson\d+$/.test(id)&&keys.includes(id)){
+  const lesson=+id.slice(6);
+  if(keep || main.querySelector('[data-reading]')?.dataset.reading!==String(lesson)){
+   const state=keep?main.querySelector('[data-lab]')?.experimentSnapshot?.():undefined;
+   workshop(lesson,state);
+  }
+ }
  else if(id==='quiz'&&keys.includes(k))quiz(k,keep);
  else if(id==='progress')progress();
  else if(id==='formulas')formulas();
@@ -428,7 +455,14 @@ function render(keep=false){
  else home();
  document.title=$('h1').textContent+tr(' · Neural Networks',' · شبکه‌های عصبی');
  main.focus({preventScroll:true});
- if(!keep){if(id==='curriculum')$('#curriculum').scrollIntoView();else scrollTo(0,0)}
+ if(!keep){
+  const destination=id==='curriculum'?$('#curriculum'):
+   /^lesson\d+$/.test(id)&&k?document.getElementById('part-'+k):null;
+  if(destination){
+   destination.focus({preventScroll:true});
+   destination.scrollIntoView();
+  } else scrollTo(0,0);
+ }
 }
 $('#theme').onclick=()=>{const t=dark()?'light':'dark';setTheme(t);save('theme',t)};
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',String($('nav').classList.toggle('open')));
