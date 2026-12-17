@@ -24,12 +24,30 @@ teaching.push(...[
       "body": [
         [
           "In the 1–2–1 example the lecturer samples the target 1+sin(πp/4) from −2 to 2. At p=1 the two hidden inputs are −0.75 and −0.54. Sigmoid turns them into approximately 0.321 and 0.368. The output neuron takes 0.09 times the first minus 0.17 times the second plus 0.48, yielding 0.446. Target ≈1.707, so the residual t−a is 1.261. The lecture uses full squared error, so the output sensitivity is about −2.522.",
-          "Multiply that sensitivity by the outgoing weight and by a(1−a) for each hidden unit. The hidden sensitivities are about −0.0495 and +0.0997. For an incoming weight at a hidden unit, multiply its sensitivity by p=1. With rate 0.1, the first incoming hidden weight increases by roughly 0.00495. The first output weight increases by about 0.0810 because its derivative is −2.522×0.321. Compute both derivatives with the old weights before applying either update."
+          "Multiply that sensitivity by the outgoing weight and by a(1−a) for each hidden unit. The hidden sensitivities are about −0.0495 and +0.0997. For an incoming weight at a hidden unit, multiply its sensitivity by p=1. With rate 0.1, the first incoming hidden weight increases by roughly 0.00495. The first output weight increases by about 0.0810 because its derivative is −2.522×0.321. Compute both derivatives with the old weights before applying either update.",
+          "To reproduce all numbers, initialize hidden weights to −0.27 and −0.41, hidden biases to −0.48 and −0.13, output weights to 0.09 and −0.17, and output bias to 0.48. After one update at p=1, the hidden weights are about (−0.2651, −0.4200), hidden biases (−0.4751, −0.1400), output weights (0.1709, −0.0772) and output bias 0.7322. The table of new values is for the next forward pass; the derivatives all used the starting values."
         ],
         [
           "در مثال شبکهٔ ۱–۲–۱، استاد تابع 1+sin(πp/4) را از منفی ۲ تا ۲ نمونه‌برداری می‌کند. در p=1 ورودی خالص دو نورون پنهان منفی ۰٫۷۵ و منفی ۰٫۵۴ است. سیگموید آن‌ها را حدود ۰٫۳۲۱ و ۰٫۳۶۸ می‌کند. لایهٔ خروجی اولی را در ۰٫۰۹ و دومی را در منفی ۰٫۱۷ ضرب می‌کند و بایاس ۰٫۴۸ می‌افزاید. حاصل حدود ۰٫۴۴۶ است. هدف حدود ۱٫۷۰۷ و باقیماندهٔ هدف منهای خروجی ۱٫۲۶۱ است. با قرارداد مربع کامل خطا، حساسیت خروجی حدود منفی ۲٫۵۲۲ می‌شود.",
-          "حساسیت خروجی را برای هر نورون پنهان در وزن خروجی متناظر و مشتق سیگموید یعنی a(1−a) ضرب کن. حساسیت‌های پنهان حدود منفی ۰٫۰۴۹۵ و مثبت ۰٫۰۹۹۷ می‌شوند. مشتق وزن ورودی هر نورون پنهان حاصل حساسیت در p=1 است. با گام ۰٫۱، وزن ورودی نورون پنهان اول حدود ۰٫۰۰۴۹۵ زیاد می‌شود. وزن خروجی اول هم حدود ۰٫۰۸۱۰ زیاد می‌شود، چون مشتقش حاصل منفی ۲٫۵۲۲ ضربدر ۰٫۳۲۱ است. هر دو مشتق را با وزن‌های قبلی حساب کن و سپس همهٔ وزن‌ها را تغییر بده."
+          "حساسیت خروجی را برای هر نورون پنهان در وزن خروجی متناظر و مشتق سیگموید یعنی a(1−a) ضرب کن. حساسیت‌های پنهان حدود منفی ۰٫۰۴۹۵ و مثبت ۰٫۰۹۹۷ می‌شوند. مشتق وزن ورودی هر نورون پنهان حاصل حساسیت در p=1 است. با گام ۰٫۱، وزن ورودی نورون پنهان اول حدود ۰٫۰۰۴۹۵ زیاد می‌شود. وزن خروجی اول هم حدود ۰٫۰۸۱۰ زیاد می‌شود، چون مشتقش حاصل منفی ۲٫۵۲۲ ضربدر ۰٫۳۲۱ است. هر دو مشتق را با وزن‌های قبلی حساب کن و سپس همهٔ وزن‌ها را تغییر بده.",
+          "برای بازسازی همهٔ عددها، وزن‌های پنهان را منفی ۰٫۲۷ و منفی ۰٫۴۱، بایاس‌های پنهان را منفی ۰٫۴۸ و منفی ۰٫۱۳، وزن‌های خروجی را ۰٫۰۹ و منفی ۰٫۱۷ و بایاس خروجی را ۰٫۴۸ بگذار. بعد از یک گام در p=1، وزن‌های پنهان حدود منفی ۰٫۲۶۵۱ و منفی ۰٫۴۲۰۰، بایاس‌های پنهان منفی ۰٫۴۷۵۱ و منفی ۰٫۱۴۰۰، وزن‌های خروجی ۰٫۱۷۰۹ و منفی ۰٫۰۷۷۲ و بایاس خروجی ۰٫۷۳۲۲ می‌شوند. از اعداد تازه در گذر بعدی استفاده کن. همهٔ مشتق‌های این گام با مقادیر اولیه حساب شدند."
         ]
+      ],
+      "code": [
+        "from math import exp, sin, pi",
+        "p, rate = 1.0, 0.1",
+        "w, b = [-0.27, -0.41], [-0.48, -0.13]",
+        "v, c = [0.09, -0.17], 0.48",
+        "a = [1 / (1 + exp(-(wi*p + bi))) for wi, bi in zip(w, b)]",
+        "y = sum(vi*ai for vi, ai in zip(v, a)) + c",
+        "target = 1 + sin(pi*p/4)",
+        "s_out = 2 * (y - target)",
+        "s_hidden = [s_out*vi*ai*(1-ai) for vi, ai in zip(v, a)]",
+        "print(\"prediction, target:\", y, target)",
+        "print(\"hidden weights:\", [wi - rate*si*p for wi, si in zip(w, s_hidden)])",
+        "print(\"hidden biases:\", [bi - rate*si for bi, si in zip(b, s_hidden)])",
+        "print(\"output weights:\", [vi - rate*s_out*ai for vi, ai in zip(v, a)])",
+        "print(\"output bias:\", c - rate*s_out)"
       ]
     },
     {
