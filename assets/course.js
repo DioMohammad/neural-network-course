@@ -8,7 +8,12 @@
   const brand = $('.topbrand .brand');
   if (brand && brand.querySelector('small')) {
     brand.href = 'index.html';
-    brand.querySelector('small').textContent = '← Back to interactive course';
+    const link = brand.querySelector('small');
+    if (read('language', 'en') === 'fa') {
+      link.lang = 'fa';
+      link.dir = 'rtl';
+      link.textContent = 'بازگشت به دورهٔ فارسی';
+    } else link.textContent = '← Back to interactive course';
     $('.progress-label span').textContent = 'HANDBOOK READING';
   }
   const theme = $('#theme');

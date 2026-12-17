@@ -5,15 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Neural Networks · Interactive course</title>
 <meta name="description" content="Learn neural networks with 28 interactive lessons, worked examples, Python exercises and graded quizzes, from a single neuron to convolutional networks.">
+<script>
+try {
+  if(JSON.parse(localStorage.getItem('nn-course:language'))==='fa'){
+    document.documentElement.lang='fa';document.documentElement.dir='rtl';
+  }
+} catch {}
+</script>
 <link rel="stylesheet" href="assets/academy.css">
 <script defer src="assets/lessons.js"></script>
+<script defer src="assets/lessons-fa.js"></script>
 <script defer src="assets/academy.js"></script>
 </head>
 <body>
 <a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap bar">
-<a class="brand" href="#course"><canvas id="mark" width="84" height="84" aria-hidden="true"></canvas>Neural Networks</a>
+<a class="brand" href="#course"><canvas id="mark" width="84" height="84" aria-hidden="true"></canvas><span id="brandTitle">Neural Networks</span></a>
 <nav aria-label="Main"></nav>
+<button id="language" type="button" lang="fa" dir="auto">فارسی</button>
 <button id="theme" class="round" aria-label="Switch theme"></button>
 <button id="menu" class="round" aria-label="Menu" aria-expanded="false">☰</button>
 </div></header>

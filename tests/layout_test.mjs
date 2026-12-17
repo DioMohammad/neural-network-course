@@ -1,0 +1,89 @@
+// Run against a local static server with playwright-core and Google Chrome.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+
+const browser = await chromium.launch({channel:'chrome', headless:true});
+try {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('response', r => { if(r.status() >= 400 && !r.url().endsWith('favicon.ico')) errors.push(r.url()) });
+  await page.goto('http://127.0.0.1:8000/');
+  const toggle = () => page.click('#language');
+  const go = async route => {
+    await page.evaluate(hash => new Promise(resolve => {
+      if(location.hash === '#'+hash) return resolve();
+      addEventListener('hashchange', () => resolve(), {once:true});
+      location.hash = hash;
+    }), route);
+  };
+  const measure = async (lang,width,route) => {
+    const issues = await page.evaluate(async lang => {
+      await document.fonts.ready;
+      const issues = [];
+      const rtl = lang === 'fa';
+      const root = document.documentElement;
+      if(root.lang !== lang || root.dir !== (rtl?'rtl':'ltr')) issues.push('document direction');
+      if(root.scrollWidth > root.clientWidth + 1) issues.push('page overflow');
+      const controls = [...document.querySelectorAll('.bar > *')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+      for(let j=1;j<controls.length;j++){
+        const a=controls[j-1], b=controls[j];
+        if((rtl?b.right-a.left:a.right-b.left)>1) issues.push('header overlap');
+      }
+      for(const el of document.querySelectorAll('pre, textarea, .formula, .numeric, input[type=range]')){
+        if(getComputedStyle(el).direction !== 'ltr') issues.push(el.tagName+' direction');
+      }
+      for(const el of document.querySelectorAll('.bar,.chapter summary,.btn,.formula,.choice,.sheet,.panel,h1')){
+        if(el.scrollWidth > el.clientWidth + 2) issues.push(el.outerHTML.slice(0,70));
+      }
+      return issues;
+    },lang);
+    assert.deepEqual(issues,[],lang+' '+width+' '+route+' '+JSON.stringify(issues));
+  };
+  for(const lang of ['en','fa']){
+    if(lang==='fa'){
+      await toggle();
+      await page.reload();
+      assert(await page.evaluate(async()=> (await document.fonts.load('700 18px Vazirmatn','فارسی')).length>0));
+    }
+    for(const width of [320,390,600,768,1024,1366]){
+      await page.setViewportSize({width,height:840});
+      const routes=['course','practice','formulas','play','lab/23','progress','quiz/final','lesson0','lesson27'];
+      if(width===320)for(let i=1;i<27;i++)routes.push('lesson'+i);
+      for(const route of routes){
+        await go(route);
+        if(route==='course')await page.locator('.chapter').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+        await measure(lang,width,route);
+      }
+    }
+    console.log(lang+' layout checks passed');
+  }
+  await go('quiz/lesson0');
+  await page.locator('input[type=radio]').first().check();
+  await page.locator('.numeric').first().fill('−۵٫۱۲');
+  await page.locator('.numeric').last().fill('۳');
+  assert(await page.locator('.numeric').first().evaluate(input=>input.checkValidity()));
+  await toggle();
+  assert.equal(await page.locator('.numeric').first().inputValue(),'−۵٫۱۲');
+  assert(await page.locator('input[type=radio]').first().isChecked());
+  for(const group of await page.locator('fieldset').all()){
+    const radio=group.locator('input[type=radio]').first();
+    if(await radio.count())await radio.check();
+  }
+  await page.click('button[type=submit]');
+  await page.waitForSelector('#retry');
+  const history=()=>page.evaluate(()=>localStorage.getItem('nn-course:academy'));
+  const scores=await history();
+  assert.equal(JSON.parse(scores).lesson0.tries,1);
+  await toggle();
+  assert.equal(await history(),scores);
+  assert.equal(await page.locator('.feedback b').count()>=5,true);
+  await go('lab/1');
+  await page.fill('#editor','print(123)');
+  await toggle();
+  assert.equal(await page.inputValue('#editor'),'print(123)');
+  assert.deepEqual(errors,[]);
+  console.log('Language switching, numeric entry, grading and editor checks passed');
+} finally {
+  await browser.close();
+}

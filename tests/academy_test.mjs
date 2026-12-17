@@ -6,9 +6,37 @@ const read = f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const sandbox={document:{querySelector(){return null}},localStorage:{getItem(){return null}}};
 const ui=read('assets/academy.js');
 new vm.Script(ui);
-vm.runInNewContext(read('assets/lessons.js')+'\n'+ui.slice(0,ui.indexOf("$('#theme').onclick"))+
-  '\nObject.assign(this,{lessons,chapters,cases,keys,sample,code,book,torchLabs,clean})',sandbox);
-const {lessons,chapters,cases,keys,sample,code,book,torchLabs,clean}=sandbox;
+vm.runInNewContext(read('assets/lessons.js')+'\n'+read('assets/lessons-fa.js')+'\n'+ui.slice(0,ui.indexOf("$('#theme').onclick"))+
+  '\nObject.assign(this,{lessons,chapters,cases,keys,sample,code,book,torchLabs,clean,faLessons,faCases,faChapters,numberText,validNumber,createExam,localizedQuestions,lang(v){fa=v;localeData()}})',sandbox);
+const {lessons,chapters,cases,keys,sample,code,book,torchLabs,clean,faLessons,faCases,faChapters,numberText,validNumber,createExam,localizedQuestions,lang}=sandbox;
+assert.equal(faLessons.length,lessons.length);
+assert.equal(faChapters.length,chapters.length);
+assert.equal(faCases.length,cases.length);
+assert.equal(numberText("−۵٫۱۲"),"-5.12");
+for(const v of ["−۵٫۱۲","۳","-7.5",".۱","٠٫٥","4e-3"])assert(validNumber(v),v);
+for(const v of ["", " ", "دو","1..2","Infinity","4+5"])assert(!validNumber(v),v);
+for(const l of faLessons){
+  assert(/[آ-ی]/.test(l.title),l.title);
+  assert.equal(l.questions.length,3);
+  assert.equal(l.labels.length,2);
+  for(const q of l.questions)assert.equal(new Set(q.slice(1,4)).size,3);
+}
+const keyOf=q=>q.options?q.options.indexOf(q.answer):q.answer;
+for(const k of keys)for(let attempt=0;attempt<10;attempt++){
+  lang(attempt%2===0);
+  const session=createExam(k,attempt);
+  const before=localizedQuestions(session);
+  lang(attempt%2!==0);
+  const after=localizedQuestions(session);
+  for(const [j,q] of after.entries()){
+    assert.equal(q.i,before[j].i);
+    assert.equal(q.id,before[j].id);
+    assert.equal(keyOf(q),keyOf(before[j]));
+    assert(!/\bN\b|undefined/.test(q.prompt),q.prompt);
+    assert(q.options?q.options.includes(q.answer):Number.isFinite(q.answer));
+  }
+}
+lang(false);
 assert.equal(chapters.length,14);
 assert.equal(lessons.length,28);
 assert.equal(cases.length,28);
@@ -49,4 +77,4 @@ for script in torch.values():
     ast.parse(script)
 `],{input:JSON.stringify([python,torchLabs]),encoding:'utf8'});
 assert.equal(check.status,0,check.stderr||String(check.error));
-console.log('PASS: 43 assessments, 252 Python calculations, PyTorch syntax and handbook links.');
+console.log('PASS: 430 bilingual sessions, 43 assessments, 252 Python calculations, PyTorch syntax and handbook links.');
