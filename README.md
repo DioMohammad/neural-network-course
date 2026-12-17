@@ -18,7 +18,7 @@ Each lesson has three conceptual questions and two calculations. A chapter exam 
 | 12 | Independent bridge on tensor shapes and vectorized batches |
 | 13 | Convolution, pooling and image classification |
 
-This independent companion draws on Mohammad Chiniforoushan’s Neural Networks lecture series (Faculty of Aerospace Engineering, Space Engineering Group), especially chapters 0–11 and 13. Chapter 12 is an original bridge because no corresponding lecture was supplied. Examples include an adaptation of the chapter 9 sigmoid network calculation. The site is a selection of core topics, not a transcript or an official publication. Source PDFs and notebook outputs are not distributed.
+This independent companion draws on Mohammad Chiniforoushan’s Neural Networks lecture series (Faculty of Aerospace Engineering, Space Engineering Group), especially chapters 0–11 and 13. Chapter 12 is an original bridge because no corresponding lecture was supplied. Examples include an adaptation of the chapter 9 sigmoid network calculation. The site is a selection of core topics, not a transcript or an official publication. The interactive course runs independently from the NN.rar source archive in the repository.
 
 ## Run locally
 

@@ -57,8 +57,9 @@ function drawMark(){
 function drawArt(){
  const el=$('#net');if(!el)return;
  const w=el.clientWidth,h=el.clientHeight;
+ if(!w||!h)return;
  el.width=w*2;el.height=h*2;
- const c=el.getContext('2d');c.scale(w/300,h/160);
+ const c=el.getContext('2d');c.scale(el.width/300,el.height/160);
  const ink=dark()?'175,155,255':'99,66,225';
  function line(a,b,opacity,width){
   c.strokeStyle='rgba('+ink+','+opacity+')';c.lineWidth=width;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
@@ -76,15 +77,16 @@ function drawArt(){
  for(let i=0;i<300;i+=8)for(let j=3;j<160;j+=8){
   c.fillStyle='rgba('+ink+','+(.25*i/300)+')';c.fillRect(i,j,.82,.82)
  }
- const layers=[3,5,4,2].map((n,i)=>Array.from({length:n},(_,j)=>[55+65*i,78+(j-(n-1)/2)*29]));
+ const layers=[3,5,4,2].map((n,i)=>Array.from({length:n},(_,j)=>[66+60*i,78+(j-(n-1)/2)*29]));
  for(let i=1;i<layers.length;i++)for(const p of layers[i])for(const q of layers[i-1])line(p,q,.46,.62);
  for(const [i,layer] of layers.entries())for(const [j,p] of layer.entries()){
   const [x,y]=p,r=i===1||i===2?6.7:7.3;
+  c.save();c.translate(x,y);c.scale(1,160*w/(300*h));c.translate(-x,-y);
   c.beginPath();c.arc(x,y,r+2.6,0,7);c.fillStyle=dark()?'#352b58':'#fbfaff';c.fill();
   const g=c.createRadialGradient(x-2.6,y-3,0,x,y,r+1);
   const cyan=(i===0&&j===1)||(i===2&&j===2)||(i===3&&j===0);
   g.addColorStop(0,cyan?'#b4fcff':'#d7cfff');g.addColorStop(.5,cyan?'#2fcac8':'#9277ff');g.addColorStop(1,cyan?'#098e9b':'#4a23ce');
-  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=g;c.fill();
+  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=g;c.fill();c.restore();
  }
 }
 const pages=[['course','Course'],['play','Playground'],['lab','Python Lab'],['practice','Practice'],['formulas','Formulas'],['progress','Progress']];

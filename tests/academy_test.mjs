@@ -32,7 +32,10 @@ for(const k of keys)for(let attempt=0;attempt<10;attempt++){
   const test=sample(k,attempt);
   assert.equal(test.length,k==='final'?28:k.startsWith('lesson')?5:6);
   assert.equal(new Set(test.map(q=>q.i)).size,k==='final'?28:k.startsWith('lesson')?1:2);
-  for(const q of test)assert(q.options?q.options.includes(q.answer):Number.isFinite(q.answer));
+  for(const q of test){
+    assert(q.options?q.options.includes(q.answer):Number.isFinite(q.answer));
+    assert(!/\dN\b|\bN\b/.test(q.prompt),q.prompt);
+  }
 }
 assert.deepEqual(Object.keys(clean({lesson0:{best:104,tries:1},final:{best:80,tries:1}})),['final']);
 const check=spawnSync(process.env.PYTHON||'python3',['-c',`
