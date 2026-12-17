@@ -5,6 +5,12 @@
   const read = (key, fallback) => {try {return JSON.parse(localStorage.getItem('nn-course:'+key)) ?? fallback;} catch {return fallback;}};
   const write = (key, val) => {try {localStorage.setItem('nn-course:'+key, JSON.stringify(val));} catch {}};
   const num = (x, p=3) => Number.isFinite(x) ? (Math.abs(x)>1e5 ? x.toExponential(2) : Number(x.toFixed(p)).toString()) : 'overflow';
+  const brand = $('.topbrand .brand');
+  if (brand && brand.querySelector('small')) {
+    brand.href = 'index.html';
+    brand.querySelector('small').textContent = '← Back to interactive course';
+    $('.progress-label span').textContent = 'HANDBOOK READING';
+  }
   const theme = $('#theme');
   const applyTheme = (value) => {
     document.documentElement.dataset.theme = value;

@@ -1,11 +1,11 @@
 {
   "name": "neural-networks-study-course",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node tests/logic_test.mjs"
+    "test": "node tests/logic_test.mjs && node tests/academy_test.mjs"
   },
   "devDependencies": {
     "katex": "0.16.47"

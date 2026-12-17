@@ -1,37 +1,36 @@
 # Neural Networks
 
-A complete, offline-first web study companion to Chapters 0–8 of the Neural Networks course. It contains detailed explanations, mathematical derivations, illustrated examples, six interactive demonstrations, chapter practice questions with revealable solutions, executable Python labs, and a formula atlas.
+[Open the interactive course](https://diomohammad.github.io/neural-network-course/) · [Read the illustrated handbook](https://diomohammad.github.io/neural-network-course/handbook.html)
 
-## Open locally
+An English self-study course with 28 lessons, adjustable examples, a second worked case per lesson, a training playground, Python exercises and a searchable formula sheet. The original chapters 0–8 remain available as an illustrated handbook with mathematical derivations and six interactive experiments.
 
-Extract the ZIP archive and open **index.html** in a recent Chromium-based browser or Firefox. No network connection, server, or JavaScript framework is required to read the lessons. JavaScript enables interactive demonstrations, search, chapter progress, theme switching and copy buttons. Progress and theme are stored locally in the browser.
+## Study path
 
-For a local web server (optional):
+Each lesson has three conceptual questions and two calculations. A chapter exam samples six questions from its two lessons. The final exam draws one question per lesson. The guided path advances at 80%. All material stays available for independent study. Retakes vary numbers and answer order. Best scores and attempt counts stay in this browser. Progress export and import move those records between devices. The handbook tracks reading separately. Scores are self-assessment data and are editable by the learner.
 
-    python -m http.server 8000
+| Chapters | Topics |
+| --- | --- |
+| 0–2 | Workflow, learning paradigms, evaluation, neuron models and architectures |
+| 3–4 | Classical networks, associative recall, perceptrons and separability |
+| 5–8 | Linear algebra, Hebbian learning, optimization, ADALINE and LMS |
+| 9–10 | Backpropagation, generalization, early stopping and regularization |
+| 11 | PyTorch autograd and regression |
+| 12 | Independent bridge on tensor shapes and vectorized batches |
+| 13 | Convolution, pooling and image classification |
 
-Then open http://localhost:8000.
+This independent companion draws on Mohammad Chiniforoushan’s Neural Networks lecture series (Faculty of Aerospace Engineering, Space Engineering Group), especially chapters 0–11 and 13. Chapter 12 is an original bridge because no corresponding lecture was supplied. Examples include an adaptation of the chapter 9 sigmoid network calculation. The site is a selection of core topics, not a transcript or an official publication. Source PDFs and notebook outputs are not distributed.
 
-## Scope and sources
+## Run locally
 
-Version 1.0 covers the supplied lecture slides for Chapters 0–8 by Mohammad Chiniforoushan (Faculty of Aerospace Engineering, Space Engineering Group), with independently authored explanations and examples. The original slide PDFs remain the authoritative course references; this companion is not an official publication. It deliberately omits Chapters 9–13 until the next course edition. MathML rendering is intended for modern browsers.
+Serve the repository with Python 3 and visit http://localhost:8000.
 
-## File structure
+    python3 -m http.server 8000
 
-    index.html
-    assets/
-      style.css
-      course.js
-      figures/
-      fonts/
-    src/
-      template.html
-      chapters/
-      make_figures.py
-    labs/
-      course_labs.py
-      README.md
-    build.mjs
-    package.json
-    README.md
+The lesson pages, scores and playground work without external APIs. Running edited Python in the browser loads Pyodide 0.27.7 from jsDelivr in a worker on demand. Download scripts for offline use. The optional PyTorch examples require a local PyTorch environment. The separate labs/course_labs.py suite requires NumPy.
 
+## Develop
+
+- Edit index.html and assets/academy.css for the course shell, assets/lessons.js for course data, and assets/academy.js for navigation and assessment logic.
+- The committed handbook.html is the previous static reader. To regenerate it after changing src/template.html or src/chapters, install the Node development dependency with npm install and run npm run build. This leaves the interactive index intact.
+- Run npm test with Node and Python 3 on PATH. The tests exercise the reader handlers, generated exams, Python arithmetic and handbook anchors. Set PYTHON to override the Python executable.
+- Keep relative asset URLs for hosting at a GitHub Pages project subpath.

@@ -49,5 +49,5 @@ for (const [i,[n,t]] of chapters.entries()) {
 }
 bodies.push('<article class="chapter reference" id="reference" data-title="Formula atlas and review">'+enhance(math(await fs.readFile(path.join(root,'src/chapters/reference.html'),'utf8'),'reference'),'reference')+'</article>');
 let template = await fs.readFile(path.join(root,'src/template.html'),'utf8');
-await fs.writeFile(path.join(root,'index.html'),template.replace('{{NAV}}',nav).replace('{{CARDS}}',cards).replace('{{CHAPTERS}}',bodies.join('\n')));
-console.log('Rendered '+count+' equations into index.html');
+await fs.writeFile(path.join(root,'handbook.html'),template.replace('{{NAV}}',nav).replace('{{CARDS}}',cards).replace('{{CHAPTERS}}',bodies.join('\n')));
+console.log('Rendered '+count+' equations into handbook.html');
