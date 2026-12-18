@@ -238,6 +238,13 @@ function renderSessionVisual(id) {
     r.slice(1).map(c=>'<td>'+escapeText(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  } else {
   visual='<canvas width="720" height="320" id="session-plot" role="img" aria-label="'+caption+'"></canvas>';
+  if(id===26){
+   const imageText=tr(
+    'Left: grayscale input. Right: the signed horizontal filter response. Purple and teal show changes in opposite directions.',
+    'چپ: ورودی خاکستری. راست: پاسخ علامت‌دار فیلتر افقی. بنفش و سبزآبی تغییر روشنایی در دو جهت مخالف‌اند.');
+   visual='<img src="assets/figures/fruit-edge-response.webp" loading="lazy" decoding="async" alt="'+escapeText(imageText)+'">'+
+    '<p class="edge-caption">'+escapeText(imageText)+'</p>'+visual;
+  }
   if(data.series)visual+='<ul class="session-legend">'+data.series.map(([label],i)=>
    '<li><span style="--series:'+palette[i]+'"></span>'+escapeText(label[lang])+'</li>').join('')+'</ul>';
  }

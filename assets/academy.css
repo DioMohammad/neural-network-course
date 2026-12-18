@@ -416,3 +416,5 @@ html[dir=rtl] .session-flow li::before { content: counter(list-item, persian); }
   .session-steps li { gap: 7px; }
   .step-index { width: 24px; height: 24px; }
 }
+
+.edge-caption { color: var(--sub); margin: 8px 0 15px; font-size: .85rem; line-height: 1.65; }

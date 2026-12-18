@@ -80,6 +80,9 @@ try {
   await go('lesson31');
   await page.waitForFunction(()=>document.querySelector('#part-figure img')?.naturalWidth>0);
   assert((await page.locator('#part-walkthrough math').count())>=1);
+  await go('lesson26/figure');
+  await page.waitForFunction(()=>document.querySelector('#part-figure img')?.naturalWidth>0);
+  assert.equal(await page.locator('#part-figure canvas').count(),1);
   await go('lesson0/example');
   assert.equal(await page.locator('#n').inputValue(),'4');
   assert.equal(await page.locator('#outputs .result').count(),2);

@@ -287,6 +287,15 @@ Object.assign(lessonGuides, {
         "math": [
           "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mn>16</mn><mo stretchy=\"false\">(</mo><mn>3</mn><mo>⋅</mo><mn>3</mn><mo>⋅</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>448</mn></mrow><annotation encoding=\"application/x-tex\">16(3\\cdot3\\cdot3+1)=448</annotation></semantics></math>"
         ]
+      },
+      {
+        "text": [
+          "In the lecturer’s Conv_Layer notebook, the two RGB images are reordered from channels-last to channels-first, then cropped to height 70 and width 120. There are 32 filters of size 7×7, stride one and zero padding. Each dimension loses six positions, so the shape is (2,32,64,114).",
+          "در نوت‌بوک Conv_Layer استاد، محور کانال دو تصویر RGB از آخر به قبل از ارتفاع و عرض می‌رود. سپس به ارتفاع ۷۰ و عرض ۱۲۰ برش می‌خورند. ۳۲ فیلتر ۷ در ۷ با گام یک و حاشیهٔ صفر داریم. از هر بُعد مکانی شش خانه کم می‌شود، پس شکل خروجی (۲، ۳۲، ۶۴، ۱۱۴) است."
+        ],
+        "math": [
+          "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><semantics><mrow><mo stretchy=\"false\">(</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>3</mn><mo separator=\"true\">,</mo><mn>70</mn><mo separator=\"true\">,</mo><mn>120</mn><mo stretchy=\"false\">)</mo><mover><mo stretchy=\"true\" minsize=\"3.0em\">→</mo><mpadded width=\"+0.6em\" lspace=\"0.3em\"><mrow><mn>32</mn><mtext>  </mtext><mrow><mi mathvariant=\"normal\">f</mi><mi mathvariant=\"normal\">i</mi><mi mathvariant=\"normal\">l</mi><mi mathvariant=\"normal\">t</mi><mi mathvariant=\"normal\">e</mi><mi mathvariant=\"normal\">r</mi><mi mathvariant=\"normal\">s</mi></mrow></mrow></mpadded></mover><mo stretchy=\"false\">(</mo><mn>2</mn><mo separator=\"true\">,</mo><mn>32</mn><mo separator=\"true\">,</mo><mn>64</mn><mo separator=\"true\">,</mo><mn>114</mn><mo stretchy=\"false\">)</mo><mo separator=\"true\">,</mo><mspace width=\"2em\"/><mn>32</mn><mo stretchy=\"false\">(</mo><mn>3</mn><mo>⋅</mo><mn>7</mn><mo>⋅</mo><mn>7</mn><mo>+</mo><mn>1</mn><mo stretchy=\"false\">)</mo><mo>=</mo><mn>4736</mn></mrow><annotation encoding=\"application/x-tex\">(2,3,70,120)\\xrightarrow{32\\;\\mathrm{filters}}(2,32,64,114),\\qquad 32(3\\cdot7\\cdot7+1)=4736</annotation></semantics></math>"
+        ]
       }
     ]
   },

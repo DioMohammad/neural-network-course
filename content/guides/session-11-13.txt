@@ -79,6 +79,9 @@ M|W_{\mathrm{out}}=\left\lfloor\frac{W+2P-D(K-1)-1}{S}\right\rfloor+1=\left\lflo
 S|For an RGB 3×3 filter, multiply by three input channels and then add one bias. Sixteen filters create sixteen output maps and 448 trainable values.
 P|در فیلتر RGB سه در سه، اندازهٔ مکانی را در سه کانال ضرب کن و بعد یک بایاس اضافه کن. شانزده فیلتر یعنی شانزده نقشه و ۴۴۸ مقدار قابل آموزش.
 M|16(3\cdot3\cdot3+1)=448
+S|In the lecturer’s Conv_Layer notebook, the two RGB images are reordered from channels-last to channels-first, then cropped to height 70 and width 120. There are 32 filters of size 7×7, stride one and zero padding. Each dimension loses six positions, so the shape is (2,32,64,114).
+P|در نوت‌بوک Conv_Layer استاد، محور کانال دو تصویر RGB از آخر به قبل از ارتفاع و عرض می‌رود. سپس به ارتفاع ۷۰ و عرض ۱۲۰ برش می‌خورند. ۳۲ فیلتر ۷ در ۷ با گام یک و حاشیهٔ صفر داریم. از هر بُعد مکانی شش خانه کم می‌شود، پس شکل خروجی (۲، ۳۲، ۶۴، ۱۱۴) است.
+M|(2,3,70,120)\xrightarrow{32\;\mathrm{filters}}(2,32,64,114),\qquad 32(3\cdot7\cdot7+1)=4736
 @27
 E|Pooling looks at a small neighbourhood and summarizes it. If a strong edge moves one pixel within a region, its maximum might remain the same. That helps classification tolerate small shifts but discards the exact location. Track what changes at each layer: channels, height and width, or the final class axis.
 F|تجمیع به یک همسایگی نگاه می‌کند و یک خلاصه از آن می‌دهد. اگر لبهٔ قوی یک پیکسل در همان همسایگی جابه‌جا شود، بیشینه ممکن است همان بماند. برای دسته‌بندی تحمل جابه‌جایی خوب است، اما مکان دقیق از دست می‌رود. در هر لایه بگو کدام تغییر کرده: کانال، ارتفاع و عرض، یا تعداد کلاس.
