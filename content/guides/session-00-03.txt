@@ -1,0 +1,143 @@
+@0
+E|Imagine you must tell a customer when a courier will arrive. You can measure distance before departure, but arrival time is only known afterward. Write one row per trip. Circle the distance as something you know now and underline the measured time as what you want to predict. The model is the recipe that connects those two columns.
+F|فرض کن مشتری می‌پرسد پیک کی می‌رسد. مسافت را قبل از حرکت می‌دانی، اما زمان واقعی را بعد از رسیدن می‌فهمی. برای هر سفر یک ردیف بساز. دور مسافت خط بکش چون از قبل در دسترس است و زیر زمان واقعی خط بکش چون همان چیزی است که می‌خواهی پیش‌بینی کنی. مدل دستور پختی است که این دو ستون را به هم وصل می‌کند.
+E|There are three jobs throughout the course. Choose the form of the recipe, adjust its numbers using old trips, then see how well it works on trips you kept aside. Here the form is a straight line. The weight tells you the time per kilometre. The bias is a fixed cost you pay even at zero distance.
+F|تمام دوره سه کار را تکرار می‌کند. اول شکل دستور را انتخاب می‌کنیم، بعد عددهایش را با سفرهای گذشته تنظیم می‌کنیم و آخر روی سفرهای کنارگذاشته‌شده می‌سنجیم. شکل مدل اینجا خط راست است. وزن زمان هر کیلومتر را می‌گوید و بایاس زمان ثابتی مثل بارگیری است که حتی در مسافت صفر حساب می‌شود.
+T|From distance to a prediction
+U|از مسافت تا پیش‌بینی
+S|Start with two minutes per kilometre and three minutes to load. For four kilometres, the travel part is eight minutes.
+P|برای هر کیلومتر دو دقیقه و برای بارگیری سه دقیقه بگیر. برای چهار کیلومتر بخش حرکت هشت دقیقه است.
+M|\hat t = 2(4)+3=11\ \mathrm{min}
+S|The measured trip lasted 17 minutes, so actual minus predicted is positive six. A positive residual tells us the model underestimated.
+P|سفر ۱۷ دقیقه طول کشید. زمان واقعی منهای زمان پیش‌بینی‌شده مثبت شش است. علامت مثبت نشان می‌دهد مدل کمتر تخمین زده.
+M|e=17-11=6,\qquad e^2=36
+S|A second miss of negative six cancels in the signed average, but both contribute 36 to squared error. The squared loss still detects both bad predictions.
+P|اگر خطای سفر دوم منفی شش باشد، میانگین علامت‌دار صفر می‌شود. در مربع، هر خطا ۳۶ واحد سهم دارد و هر دو اشتباه دیده می‌شوند.
+@1
+E|Imagine grading a student with the very questions they already memorized. That score does not tell you how they handle new questions. A model has the same problem. Give it three separate jobs: learn from the training set, choose settings on validation, and report a final estimate from test.
+F|اگر از شاگرد دقیقاً همان سؤال‌هایی را بپرسی که جوابشان را حفظ کرده، نمره نمی‌گوید سؤال تازه را چطور حل می‌کند. مدل هم همین مسئله را دارد. سه کار را جدا کن: آموزش روی دادهٔ آموزش، انتخاب تنظیمات روی اعتبارسنجی، گزارش نهایی روی آزمون.
+E|Pick the split based on what will really be new. For a medical device trained on multiple readings per patient, keep a patient's readings together if future patients are new. For demand forecasting, train on the past and test on later weeks. All preprocessing that learns numbers should be fitted on the training rows first.
+F|تقسیم را بر اساس چیزی انجام بده که در کاربرد واقعی تازه خواهد بود. برای حسگری که از هر فرد چند خوانش دارد، اگر فردهای آینده تازه‌اند، همهٔ خوانش‌های یک نفر را کنار هم بگذار. برای پیش‌بینی تقاضا روی گذشته یاد بگیر و روی هفته‌های بعد بسنج. هر پیش‌پردازشی که عددی از داده یاد می‌گیرد را اول فقط روی آموزش تنظیم کن.
+T|A tiny leakage experiment
+U|یک آزمایش کوچک نشت داده
+S|Training readings are 2 and 4; test is 12. Fit the training mean first and use it to centre every split.
+P|خوانش آموزش ۲ و ۴ و خوانش آزمون ۱۲ است. اول میانگین آموزش را پیدا کن و با همان عدد همهٔ بخش‌ها را مرکزگذاری کن.
+M|\mu_{\rm train}=(2+4)/2=3,\qquad x'_{\rm test}=12-3=9
+S|If you compute the mean from all three rows you get six. Now even the representations of the training rows depend on the future test reading. That is the leak.
+P|اگر میانگین را از هر سه ردیف بگیری به ۶ می‌رسی. در این صورت حتی نمایش داده‌های آموزش هم به نمونهٔ آیندهٔ آزمون وابسته می‌شود. نشت داده دقیقاً همین است.
+@28
+E|A greenhouse can open its vents with a rule a person writes. A trained predictor can instead look at old temperature and humidity records to estimate how much cooling it needs. In both cases the computer does something that appears intelligent. The useful distinction is where the decision rule comes from.
+F|گلخانه می‌تواند دریچه را با یک قاعدهٔ نوشته‌شده باز کند. پیش‌بینی‌کنندهٔ آموزش‌دیده هم می‌تواند دما و رطوبت قدیمی را ببیند و مقدار سرمایش موردنیاز را تخمین بزند. هر دو تصمیم می‌گیرند. فرق مهم این است که قاعدهٔ تصمیم از کجا آمده.
+E|Think of the categories as nested. AI includes rule-based reasoning and learning. In machine learning a fitted model adjusts from examples. A neural network is one kind of fitted model built from small weighted computations. Adding layers did not make early networks intelligent by itself; efficient algorithms for fitting those layers were essential.
+F|دسته‌ها را تودرتو ببین. هوش مصنوعی هم استدلال قاعده‌ای و هم یادگیری را شامل می‌شود. در یادگیری ماشین مدل از مثال‌ها تنظیم می‌شود. شبکهٔ عصبی یک نوع مدل یادگیرنده است که از محاسبه‌های کوچک وزن‌دار ساخته شده. چندلایه کردن شبکه به‌تنهایی کافی نبود؛ به الگوریتمی برای تنظیم وزن همهٔ لایه‌ها هم نیاز بود.
+T|Trace one decision
+U|رد یک تصمیم را بگیر
+S|If the controller opens the vent above a threshold that an engineer typed in, point to the source of the decision: an explicit rule.
+P|اگر دریچه بالاتر از آستانه‌ای که مهندس وارد کرده باز می‌شود، منشأ تصمیم یک قاعدهٔ صریح است.
+S|If old records adjust weights that predict tomorrow's ventilation, the decision comes from fitted data. A hybrid can use both.
+P|اگر رکوردهای قدیمی وزن‌های پیش‌بینی تهویهٔ فردا را تنظیم می‌کنند، منشأ تصمیم برازش داده است. سامانهٔ ترکیبی می‌تواند از هر دو استفاده کند.
+@2
+E|Start with the same collection of rover images and ask what feedback is actually available. A folder with terrain labels can train a named classifier. The same images without labels can be grouped by appearance, but the computer has no way to know what name you want on each group. When a rover chooses actions and gets a reward much later, the feedback concerns the sequence of actions.
+F|از یک مجموعه تصویر مریخ‌نورد شروع کن و ببین چه بازخوردی واقعاً داری. اگر نوع زمین روی تصاویر نوشته شده باشد می‌توانی طبقه‌بند کلاس‌های نام‌دار آموزش بدهی. همان تصاویر بدون برچسب را می‌شود از روی شباهت گروه‌بندی کرد، اما سیستم نمی‌داند دلت می‌خواهد هر گروه چه اسمی داشته باشد. وقتی حرکت‌های ربات بعداً پاداش می‌گیرند، بازخورد به کل زنجیرهٔ عمل‌ها مربوط است.
+T|Same sensor, three different questions
+U|یک حسگر، سه سؤال متفاوت
+S|Predict the remaining battery in minutes from labelled rides. Each ride supplies a target number, so this is supervised regression.
+P|از سفرهای برچسب‌دار، شارژ باقی‌مانده را به دقیقه پیش‌بینی کن. هر سفر یک عدد هدف می‌دهد، پس رگرسیون نظارت‌شده است.
+S|Assign one of three terrain categories from labelled images. A category is a class, so this is supervised classification. If 16 images out of 20 are correctly labelled, accuracy is 80 percent.
+P|از تصاویر برچسب‌دار نوع زمین را به یکی از سه گروه نسبت بده. گروه یک کلاس است، پس دسته‌بندی نظارت‌شده داریم. اگر ۱۶ تصویر از ۲۰ درست برچسب بخورد، دقت ۸۰ درصد است.
+S|Now remove the labels and group by similarity, or replace them with a reward for completing a trip. In the first case you cluster. In the second the rover must decide which actions led to the reward.
+P|حالا برچسب‌ها را حذف و براساس شباهت خوشه‌بندی کن، یا به‌جایش بابت رسیدن به مقصد پاداش بده. در اولی خوشه‌بندی داریم. در دومی مریخ‌نورد باید اثر عمل‌ها بر پاداش را یاد بگیرد.
+@3
+E|If a detector calls something a failure, ask two different questions. Did the detector get its alarms right? Did it find the failures that actually happened? Both answers use the same true-positive count in the numerator but use different denominators. This is easiest to see by physically placing the four outcomes in a table.
+F|اگر سامانه می‌گوید خرابی رخ داده، دو سؤال جدا بپرس. هشدارهایی که داد چقدر درست بودند؟ از خرابی‌هایی که واقعاً اتفاق افتاد چقدر را پیدا کرد؟ صورت هردو کسر تعداد مثبت‌های درست است، اما مخرج‌ها فرق دارند. با گذاشتن چهار حالت در یک جدول، این تفاوت دیدنی می‌شود.
+T|Read the confusion matrix in two directions
+U|ماتریس درهم‌ریختگی را از دو جهت بخوان
+S|Out of 100 units there are 10 faults. You catch 8, miss 2, and give 4 false alarms. Then 86 healthy units remain correctly quiet. Count only real faults to find recall.
+P|از ۱۰۰ دستگاه ۱۰ تا خراب‌اند. ۸ مورد را می‌گیری، ۲ را از دست می‌دهی و ۴ هشدار کاذب می‌دهی. بنابراین ۸۶ دستگاه سالم به‌درستی بی‌هشدار می‌مانند. برای بازخوانی فقط روی خرابی‌های واقعی حساب کن.
+M|\operatorname{Recall}=\frac{8}{8+2}=0.80
+S|Now count all alarms including false ones. Eight real alarms out of twelve give two thirds precision. A lower threshold might catch another fault and bring extra false alarms, so you need both figures.
+P|حالا همهٔ هشدارها، حتی کاذب‌ها، را بشمار. ۸ هشدار واقعی از ۱۲ می‌شود دو‌سوم. با آستانهٔ پایین‌تر شاید یک دستگاه خراب دیگر را بگیری و چند هشدار کاذب هم اضافه شود. به هر دو معیار نیاز داری.
+M|\operatorname{Precision}=\frac{8}{8+4}\approx0.667
+@29
+E|Think of a neuron in two boxes. The first is a little calculator: scale the measurement and add a constant. The second looks at the calculator's result and decides what to pass on. If you skip directly to what the neuron outputs, you can get the sign or threshold wrong. Write n on one line and a on the next.
+F|نورون را مثل دو جعبه ببین. اولی ماشین‌حساب کوچکی است که اندازه‌گیری را ضرب می‌کند و یک ثابت جمع می‌زند. دومی نتیجهٔ ماشین‌حساب را می‌گیرد و تصمیم می‌گیرد چه مقداری عبور کند. اگر مستقیم سراغ خروجی بروی ممکن است علامت یا آستانه را اشتباه حساب کنی. n و a را در دو خط جدا بنویس.
+T|A sensor that reacts less as the input rises
+U|حسگری که با افزایش ورودی کمتر پاسخ می‌دهد
+S|Choose input 3, weight −2 and bias 4. The multiplication gives −6, then adding 4 gives a net input of −2.
+P|ورودی ۳، وزن منفی ۲ و بایاس ۴ بگیر. ضرب منفی ۶ و پس از افزودن ۴ ورودی خالص منفی ۲ می‌شود.
+M|n=wp+b=(-2)(3)+4=-2
+S|Now pick the transfer function. A linear unit copies −2; ReLU clamps it to zero. The first half of the calculation is the same in both cases.
+P|حالا تابع انتقال را مشخص کن. تابع خطی منفی ۲ را کپی می‌کند ولی ReLU آن را صفر می‌کند. نیمهٔ اول محاسبه در هر دو یکی است.
+M|a_{\rm linear}=-2,\qquad a_{\mathrm{ReLU}}=\max(0,-2)=0
+@4
+E|On the graph, put the net input on the horizontal axis and the activation on the vertical axis. Pick one x position and compare curves vertically. The input weights and bias do not change between curves here; only the last rule changes. This makes it possible to see what the activation itself contributes.
+F|روی نمودار، ورودی خالص را روی محور افقی و فعال‌سازی را روی محور عمودی بگذار. یک نقطه روی افق انتخاب کن و از همان نقطه بالا و پایین منحنی‌ها را مقایسه کن. وزن و بایاس بین منحنی‌ها عوض نشده. فقط قانون آخر عوض شده تا اثر خود فعال‌سازی را ببینی.
+T|Predict before opening the activation explorer
+U|پیش از باز کردن شبیه‌ساز حدس بزن
+S|Take a light sensor with weight 2 and bias −9. At input 4 the net input is −1. At input 5 it is +1. Solve the threshold by setting the net input to zero.
+P|حسگر نور با وزن ۲ و بایاس منفی ۹ بگیر. برای ورودی ۴، ورودی خالص منفی ۱ و برای ورودی ۵ مثبت ۱ است. برای پیدا کردن مرز، ورودی خالص را صفر بگذار.
+M|2p-9=0\quad\Longrightarrow\quad p=4.5
+S|ReLU gives 0 and 1 at those two input values. The sigmoid gives approximately 0.269 and 0.731, so even the negative net input can produce a nonzero response.
+P|ReLU برای این دو ورودی صفر و ۱ می‌دهد. سیگموید حدود ۰٫۲۶۹ و ۰٫۷۳۱ می‌دهد، پس با ورودی خالص منفی هم می‌تواند خروجی ناصفر داشته باشد.
+M|\sigma(n)=\frac{1}{1+e^{-n}}
+@5
+E|For every output neuron ask which inputs it sees and how much it cares about each. Put that neuron's weights in one row. To compute an output, cover every other row, multiply each input by the matching weight and add the row's bias. Then move to the next neuron.
+F|برای هر نورون خروجی بپرس کدام ورودی‌ها را می‌بیند و به هرکدام چقدر وزن می‌دهد. وزن‌های آن را در یک سطر بنویس. برای محاسبهٔ یک خروجی بقیهٔ سطرها را بپوشان، هر ورودی را در وزن مربوط ضرب کن و بایاس همان سطر را بزن. بعد برو سراغ نورون بعد.
+T|Two readings, three neurons
+U|دو خوانش و سه نورون
+S|Put two readings in a column and assign three rows of weights. Check the dimensions before arithmetic. Three rows times a two-entry column produces three numbers.
+P|دو خوانش را ستونی و وزن‌ها را در سه سطر بنویس. قبل از حساب شکل‌ها را چک کن. سه سطر ضربدر ستون دوعضوی باید سه عدد بدهد.
+M|\mathbf p=\begin{bmatrix}2\\1\end{bmatrix},\quad W=\begin{bmatrix}1&2\\-1&1\\2&-1\end{bmatrix},\quad b=\begin{bmatrix}0\\2\\-3\end{bmatrix}
+S|The first net value is 2+2+0=4; the second is −2+1+2=1; the third is 4−1−3=0. Apply hard limit to each entry. With the convention a zero score fires, the output is three ones.
+P|ورودی خالص اول ۲+۲+صفر یعنی ۴، دومی منفی ۲+۱+۲ یعنی ۱ و سومی ۴−۱−۳ یعنی صفر است. آستانه را روی هر عدد جدا اعمال کن. اگر طبق قرارداد در صفر هم نورون روشن شود، هر سه خروجی ۱ هستند.
+M|\mathbf n=\begin{bmatrix}4\\1\\0\end{bmatrix},\qquad \mathbf a=\operatorname{hardlim}(\mathbf n)=\begin{bmatrix}1\\1\\1\end{bmatrix}
+@30
+E|Think of an image classifier and a thermometer with a memory. The image goes forward through one calculation after another, and a fresh image can be processed independently. The thermometer might smooth readings by sending its previous result back into the next calculation. Draw the feedback arrow through a delay; it carries the previous step, so it avoids needing today's answer to compute itself.
+F|طبقه‌بند تصویر را با دماسنج حافظه‌دار مقایسه کن. تصویر در چند محاسبهٔ پشت‌سرهم جلو می‌رود و تصویر بعدی می‌تواند مستقل پردازش شود. دماسنج برای هموار کردن دما شاید نتیجهٔ قبلی‌اش را وارد محاسبهٔ بعدی کند. پیکان برگشت را از یک تأخیر عبور بده. جواب گام قبل وارد می‌شود و جواب امروز به خودش وابسته نیست.
+T|Follow a stored value through time
+U|مقدار ذخیره‌شده را در زمان دنبال کن
+S|Start at a(0)=1 and let each state equal half of the previous state plus 0.4. The first three results are 0.9, 0.85 and 0.825.
+P|از a(0)=1 شروع کن. هر وضعیت را نصف قبلی به‌علاوه ۰٫۴ بگیر. سه جواب اول ۰٫۹، ۰٫۸۵ و ۰٫۸۲۵ هستند.
+M|a_{k+1}=0.5a_k+0.4,\qquad a_*=\frac{0.4}{1-0.5}=0.8
+S|Set the new state equal to the old one to locate the fixed point. Each step halves the distance to 0.8. Write a separate index for layer number and for time when you read a recurrent diagram.
+P|برای نقطهٔ ثابت، وضعیت تازه و قبلی را برابر بگذار. هر گام فاصله تا ۰٫۸ را نصف می‌کند. در شکل بازگشتی شمارهٔ لایه و گام زمانی را با دو اندیس جدا دنبال کن.
+@31
+E|Before calculating, look at the two fruits. A sensor code has a prescribed order: shape, texture, weight. In the professor's idealized model a round fruit scores +1 in shape, an elongated fruit −1. A smooth surface scores +1, a rough surface −1. Both stored fruits are light. Texture is therefore enough to split these two prototypes.
+F|قبل از حساب به شکل دو میوه نگاه کن. ترتیب کد حسگر را ثابت نگه دار: شکل، بافت، وزن. در مدل ساده‌شدهٔ استاد، گرد بودن در مؤلفهٔ شکل مثبت یک و کشیده بودن منفی یک می‌گیرد. سطح صاف مثبت و سطح زبر منفی است. هر دو میوهٔ مرجع سبک‌اند. در این مثال، بافت برای جداسازی کافی است.
+T|The lecturer’s elongated orange · Ch3, slide 17
+U|پرتقال کشیده در مثال استاد · فصل ۳، اسلاید ۱۷
+S|The two prototypes differ in just the middle position. Choose a weight row that reads only that position. Set bias to zero.
+P|دو الگو فقط در خانهٔ وسط فرق دارند. سطر وزن را طوری بگیر که فقط همان خانه را بخواند و بایاس را صفر بگذار.
+M|\mathbf p_O=\begin{bmatrix}1\\-1\\-1\end{bmatrix},\quad \mathbf p_A=\begin{bmatrix}1\\1\\-1\end{bmatrix},\quad W=\begin{bmatrix}0&1&0\end{bmatrix}
+S|The elongated orange flips its first feature. Multiplying by the weight row discards the changed shape, leaving −1 from the texture. A symmetric threshold returns −1, the orange label.
+P|در پرتقال کشیده، ویژگی اول عوض می‌شود. سطر وزن تغییر شکل را نادیده می‌گیرد، چون ضریب آن صفر است. فقط بافت منفی یک می‌ماند. تابع آستانه‌ای متقارن خروجی منفی یک، یعنی برچسب پرتقال، می‌دهد.
+M|\operatorname{hardlims}\!\left(\begin{bmatrix}0&1&0\end{bmatrix}\begin{bmatrix}-1\\-1\\-1\end{bmatrix}\right)=-1
+S|Ask what would happen to a smooth but elongated fruit. This model will call it apple. The example teaches the separating rule, and you still have to test whether that rule works on real fruit.
+P|حالا برای میوهٔ کشیده با سطح صاف پیش‌بینی کن. مدل به آن برچسب سیب می‌دهد. این کار قاعدهٔ جداسازی را نشان می‌دهد و برای کاربرد روی میوهٔ واقعی هنوز باید آزمایش کنی.
+@6
+E|Perceptron used one boundary. Hamming compares the input against each stored answer. Think of going through the two codes with a ruler, counting disagreements position by position. The recurrent layer turns two similarity scores into competition. At each step both new activities must be calculated from the same old pair.
+F|پرسپترون یک مرز داشت. همینگ ورودی را با تک‌تک جواب‌های ذخیره‌شده می‌سنجد. انگار دو کد را کنار هم می‌گذاری و خانه‌به‌خانه اختلاف می‌شماری. لایهٔ بازگشتی دو امتیاز شباهت را وارد رقابت می‌کند. در هر گام، هر دو فعالیت تازه را از جفت قبلی حساب کن.
+T|The lecturer’s Hamming calculation · Ch3, slide 26
+U|محاسبهٔ همینگ استاد · فصل ۳، اسلاید ۲۶
+S|The elongated orange input is (−1,−1,−1). Compared with orange it differs only in shape. Compared with apple it differs in shape and texture. The feedforward layer adds a bias of three to the two bipolar dot products.
+P|ورودی پرتقال کشیده (منفی ۱، منفی ۱، منفی ۱) است. با پرتقال مرجع فقط در شکل فرق دارد. با سیب هم در شکل و هم در بافت فرق دارد. در لایهٔ پیش‌خور به هر حاصل ضرب داخلی دوقطبی بایاس ۳ اضافه کن.
+M|d_O=1,\quad d_A=2,\qquad \mathbf a^{(1)}=\begin{bmatrix}3+1\\3-1\end{bmatrix}=\begin{bmatrix}4\\2\end{bmatrix}
+S|Use the lecturer's inhibition 0.5. Subtract half of the other's activity simultaneously. The orange unit has 4−1=3. The apple unit has 2−2=0.
+P|ضریب مهار استاد یعنی ۰٫۵ را بگذار. هم‌زمان از هر فعالیت نصف فعالیت رقیب را کم کن. واحد پرتقال ۴ منهای ۱ یعنی ۳ می‌شود و واحد سیب ۲ منهای ۲ یعنی صفر.
+M|\mathbf a^{(2)}_1=\operatorname{ReLU}\!\left(\begin{bmatrix}1&-0.5\\-0.5&1\end{bmatrix}\begin{bmatrix}4\\2\end{bmatrix}\right)=\begin{bmatrix}3\\0\end{bmatrix}
+S|The next apple input is −1.5, which ReLU clips to zero. Orange stays at three. The second state matches the first updated state, so we stop and choose orange. At inhibition 0.25 the sequence is different; try both in the simulator.
+P|در گام بعد ورودی خالص سیب منفی ۱٫۵ است که ReLU آن را صفر می‌کند. پرتقال روی ۳ می‌ماند. حالت جدید با قبلی یکی است، پس توقف می‌کنیم. ضریب ۰٫۲۵ مسیر دیگری دارد. هر دو را در شبیه‌ساز امتحان کن.
+M|\begin{bmatrix}4\\2\end{bmatrix}\longrightarrow\begin{bmatrix}3\\0\end{bmatrix}\longrightarrow\begin{bmatrix}3\\0\end{bmatrix}
+@7
+E|Hopfield answers a different question: can you turn an imperfect sensory description into the complete stored description? In the lecturer's example the state is a three-entry feature vector. The update changes the features themselves. This particular example uses symmetric saturation, so compute the new vector then clip each entry to [−1,1]. Later, the binary asynchronous model uses single-unit updates and a separate energy argument.
+F|هاپفیلد سؤال دیگری می‌پرسد: می‌شود توصیف ناقص حسگر را به توصیف سالم ذخیره‌شده برگرداند؟ در مثال استاد حالت یک بردار سه‌مؤلفه‌ای است و هر گام خودِ ویژگی‌ها را عوض می‌کند. این نمونه اشباع متقارن دارد: بردار را حساب کن و هر درایه را داخل بازهٔ منفی یک تا یک نگه دار. مدل دودوییِ ناهم‌زمانِ بخش بعد با تغییر تک‌نورون و استدلال انرژی بررسی می‌شود.
+T|Restore the orange · Ch3, slides 30–31
+U|پرتقال را بازیابی کن · فصل ۳، اسلایدهای ۳۰ و ۳۱
+S|The first position should eventually be +1 and the last should be −1. The lecturer biases those two coordinates toward those values. The middle coordinate multiplies by 1.2 so it keeps its sign and grows toward a limit.
+P|مؤلفهٔ اول باید به مثبت یک و آخری به منفی یک برسد. استاد با دو بایاس آن‌ها را در همان جهت هل می‌دهد. وسطی در ۱٫۲ ضرب می‌شود تا علامتش حفظ شود و به کران برسد.
+M|W=\operatorname{diag}(0.2,1.2,0.2),\quad b=\begin{bmatrix}0.9\\0\\-0.9\end{bmatrix},\quad \mathbf a_0=\begin{bmatrix}-1\\-1\\-1\end{bmatrix}
+S|The first net vector is (0.7,−1.2,−1.1). Clip it to (0.7,−1,−1). In the next iteration the first score is 0.2×0.7+0.9=1.04 and clips to one. The other coordinates remain negative one.
+P|بردار خالص اول (۰٫۷، منفی ۱٫۲، منفی ۱٫۱) است. آن را به (۰٫۷، منفی ۱، منفی ۱) محدود کن. گام بعد امتیاز اول ۰٫۲ ضربدر ۰٫۷ به‌علاوه ۰٫۹ یعنی ۱٫۰۴ است و به ۱ محدود می‌شود. دو مؤلفهٔ دیگر منفی یک می‌مانند.
+M|\begin{bmatrix}-1\\-1\\-1\end{bmatrix}\longrightarrow \begin{bmatrix}0.7\\-1\\-1\end{bmatrix}\longrightarrow \begin{bmatrix}1\\-1\\-1\end{bmatrix}
+S|One more step produces the same prototype, establishing a fixed point for this input. If the middle coordinate were zero, multiplying by 1.2 leaves it zero. Thus not every starting vector selects a stored class.
+P|یک دور دیگر همان الگو را می‌دهد و برای این ورودی نقطهٔ ثابت داریم. اگر مؤلفهٔ وسط صفر بود، ضرب در ۱٫۲ آن را عوض نمی‌کرد. پس ورودی مبهم می‌تواند به الگوی سیب یا پرتقال نرسد.

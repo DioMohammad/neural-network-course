@@ -48,9 +48,12 @@ const curriculumPlan = [
   [40,15,[2],['Conjugate gradient','گرادیان مزدوج']]
  ],
  [
-  [16,16,[0,1,2],['ADALINE, mean squared error and the optimum','آدالاین، میانگین مربع خطا و جواب بهینه']],
+  [16,16,[0],['ADALINE and squared error','آدالاین و میانگین مربع خطا']],
+  [54,16,[1,2],['Correlation matrix and the analytical optimum','ماتریس هم‌بستگی و حل تحلیلی']],
   [17,17,[0],['The LMS learning rule','قاعدهٔ یادگیری LMS']],
-  [41,17,[1,2],['Tapped-delay filters and noise cancellation','فیلتر خط تأخیر و حذف نویز']]
+  [55,28,[0],['LMS convergence and the fruit example','همگرایی LMS و مثال میوه‌ها']],
+  [41,17,[1,2],['Tapped-delay filters and noise cancellation','خط تأخیر و حذف نویز تطبیقی']],
+  [56,29,[0],['Adaptive echo cancellation','حذف تطبیقی پژواک']]
  ],
  [
   [18,18,[0],['Forward pass and the chain rule','گذر رو به جلو و قاعدهٔ زنجیره‌ای']],

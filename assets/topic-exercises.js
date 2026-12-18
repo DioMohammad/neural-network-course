@@ -1300,5 +1300,155 @@ const topicExercises = {
         "جعبهٔ قوی نگه داشته می‌شود و هم‌پوشانی‌های ضعیف‌تر همان کلاس حذف می‌شوند."
       ]
     ]
+  ],
+  "54": [
+    [
+      "For samples (1,4) and (3,8), solve slope and intercept together. A line through both points has slope 2 and intercept 2, yielding zero residual at both points.",
+      [
+        "What is the final component of the augmented input?",
+        "1",
+        "The target",
+        "The error",
+        "The constant one multiplies the bias."
+      ],
+      [
+        "What equation holds at a stationary point of the expected MSE?",
+        "Rw=h",
+        "w=R+h",
+        "R=0",
+        "Its gradient is 2(Rw−h)."
+      ],
+      [
+        "How many entries are in h for three features with a bias?",
+        "Four",
+        "Three",
+        "Nine",
+        "The constant bias feature expands z to four entries."
+      ]
+    ],
+    [
+      "برای نمونه‌های (۱، ۴) و (۳، ۸)، شیب و عرض از مبدأ را با هم پیدا کن. خط از هر دو می‌گذرد و شیب و بایاس هر دو ۲ هستند. پس باقی‌مانده در هر دو نقطه صفر است.",
+      [
+        "مؤلفهٔ پایانی ورودی توسعه‌یافته چیست؟",
+        "۱",
+        "هدف",
+        "خطا",
+        "عدد ثابت یک در بایاس ضرب می‌شود."
+      ],
+      [
+        "در نقطهٔ ایستای MSE امیدریاضی کدام معادله برقرار است؟",
+        "Rw=h",
+        "w=R+h",
+        "R=0",
+        "گرادیان برابر دو برابر Rw−h است."
+      ],
+      [
+        "برای سه ویژگی و یک بایاس، h چند عضو دارد؟",
+        "چهار",
+        "سه",
+        "نه",
+        "ورودی ثابتِ بایاس تعداد مؤلفه‌های z را به چهار می‌رساند."
+      ]
+    ]
+  ],
+  "55": [
+    [
+      "For λ=2 and full-square loss, α=0.2 gives error multiplier 1−2×0.2×2=0.2. With α=0.6 the same direction has multiplier −1.4 and diverges.",
+      [
+        "For λmax=2, which rate is inside the stated mean-convergence bound?",
+        "0.2",
+        "0.5",
+        "0.6",
+        "The strict upper limit is 1/2."
+      ],
+      [
+        "Why can the fruit example have many optimal weights?",
+        "R has a zero eigenvalue",
+        "Both targets are zero",
+        "The gradient ignores the inputs",
+        "One direction is invisible to the training pairs."
+      ],
+      [
+        "Can constant-rate LMS fluctuate near the best fit?",
+        "Yes, individual residuals can remain",
+        "No, all gradients vanish at every sample",
+        "Only if the weights are imaginary",
+        "A zero expected gradient does not imply a zero sample gradient."
+      ]
+    ],
+    [
+      "با مقدار ویژهٔ ۲ و مربع کامل خطا، گام ۰٫۲ ضریب خطای ۰٫۲ می‌دهد. با گام ۰٫۶ ضریب منفی ۱٫۴ می‌شود و آن راستا واگراست.",
+      [
+        "اگر بزرگ‌ترین مقدار ویژه ۲ باشد، کدام نرخ داخل کران همگرایی میانگین است؟",
+        "۰٫۲",
+        "۰٫۵",
+        "۰٫۶",
+        "کران بالا نیم است و خود نیم در بازه نیست."
+      ],
+      [
+        "چرا مثال میوه چند جواب بهینه می‌تواند داشته باشد؟",
+        "R مقدار ویژهٔ صفر دارد",
+        "هر دو هدف صفرند",
+        "گرادیان ورودی را نادیده می‌گیرد",
+        "یک جهت برای جفت‌های آموزش قابل مشاهده نیست."
+      ],
+      [
+        "آیا LMS با گام ثابت می‌تواند نزدیک جواب بهینه نوسان کند؟",
+        "بله، خطای تک‌نمونه می‌تواند ناصفر بماند",
+        "خیر، همهٔ گرادیان‌های نمونه صفر می‌شوند",
+        "فقط با وزن مختلط",
+        "امید گرادیان صفر، گرادیان هر نمونه را صفر نمی‌کند."
+      ]
+    ]
+  ],
+  "56": [
+    [
+      "When primary speech plus echo measures 9 and the echo estimate is 2.6, subtract to get 6.4. If true speech was 6, the residual echo is 0.4.",
+      [
+        "What signal is fed as a reference?",
+        "Far-end incoming speech",
+        "Only the desired local speech",
+        "A constant zero",
+        "The echo comes from the far-end signal."
+      ],
+      [
+        "What do we subtract from the microphone?",
+        "The estimated echo",
+        "The local speaker signal",
+        "Every time delay",
+        "Subtraction aims to remove only the predicted returning sound."
+      ],
+      [
+        "If a perfect filter leaves nonzero near-end speech, did it fail?",
+        "No, the wanted component should remain",
+        "Yes, output must be zero",
+        "Yes, only the echo should remain",
+        "Success concerns removing echo rather than erasing the conversation."
+      ]
+    ],
+    [
+      "وقتی گفتار و پژواک جمعاً ۹ اندازه‌گیری می‌شوند و تخمین پژواک ۲٫۶ است، خروجی تفریق ۶٫۴ است. اگر گفتار اصلی ۶ بوده، اکو ۰٫۴ مانده است.",
+      [
+        "کدام سیگنال را برای مرجع به فیلتر می‌دهیم؟",
+        "گفتار ورودی طرف مقابل",
+        "فقط گفتار مطلوب محلی",
+        "صفر ثابت",
+        "پژواک از سیگنال طرف مقابل می‌آید."
+      ],
+      [
+        "چه چیزی را از سیگنال میکروفون کم می‌کنیم؟",
+        "پژواک تخمینی",
+        "سیگنال گویندهٔ محلی",
+        "همهٔ تأخیرهای زمانی",
+        "هدف تفریق، حذف صدای برگشتی قابل پیش‌بینی است."
+      ],
+      [
+        "اگر با حذف کامل اکو هنوز گفتار محلی ناصفر باشد، فیلتر شکست خورده؟",
+        "خیر، مؤلفهٔ مطلوب باید بماند",
+        "بله، خروجی باید صفر باشد",
+        "بله، باید فقط پژواک بماند",
+        "موفقیت یعنی حذف اکو، نه حذف گفت‌وگو."
+      ]
+    ]
   ]
 };

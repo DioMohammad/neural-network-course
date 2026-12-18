@@ -3,7 +3,7 @@
 const paperTopics = [
  [0,0,0,1,1], [28,28,2,2,28,28,3], [29,29,4,5,30,30], [31,31,31,6,7,7],
  [8,9,8,32,33,9], [34,34,34,10,10,10,35,35,11,11], [12,12,12,12,13,36,37],
- [38,38,38,14,14,14,39,39,15,40], [16,16,16,16,16,17,41,41]
+ [38,38,38,14,14,14,39,39,15,40], [16,16,16,54,54,17,55,41,41,41,56]
 ];
 function legacyCourseRoute(hash) {
  const chapterLink = /^ch(0[0-9]|1[0-3])(?:-topic-(\d+))?$/.exec(hash);
@@ -61,16 +61,19 @@ function lessonReading(i) {
   const section = sections[index];
   const title = escapeText(section.title[language]);
   const paragraphs = section.body[language].map(p=>'<p>'+escapeText(p)+'</p>').join('');
-  const math = (section.math ?? []).map(m=>'<div class="formula" dir="ltr">'+escapeText(m)+'</div>').join('');
+  const math = (section.math ?? []).map(displayEquation).join('');
   const code = section.code ? '<pre dir="ltr"><code>'+escapeText(section.code.join('\n'))+'</code></pre>' : '';
   const check = section.q ? '<details class="extra understanding"><summary>'+tr('Check your understanding','خودسنجی')+'</summary><p><strong>'+
    escapeText(section.q[language])+'</strong></p><details class="show-answer"><summary>'+tr('Show answer','دیدن پاسخ')+'</summary><p>'+
    escapeText(section.a[language])+'</p></details></details>' : '';
   return '<section class="study-section copy" id="part-'+index+'" tabindex="-1"><h2>'+title+'</h2>'+paragraphs+math+code+check+'</section>';
  }).join('');
- const links = parts.map(index=>jump(index,sections[index].title[language])).join('')
+ const links = jump('coach',tr('Start with the idea','توضیح ساده'))
+  + jump('figure',tr('Read the illustration','خواندن شکل یا نمودار'))
+  + jump('walkthrough',tr('Step-by-step solution','حل قدم‌به‌قدم'))
+  + jump('details',tr('Details and checks','نکات تکمیلی و خودسنجی'))
   + (experiment ? jump('experiment',labLabel) : '')
-  + jump('example',tr('Worked examples and practice','مثال‌های حل‌شده و تمرین'))
+  + jump('example',tr('More practice','مثال و تمرین بیشتر'))
   + (project ? jump('project',projectLabel) : '');
  const attribution = '<p class="study-source muted">'+reference+(notebookSources[source]
   ? ' · '+tr('Notebooks','نوت‌بوک‌ها')+' <bdi dir="ltr">'+escapeText(notebookSources[source])+'</bdi>' : '')+'</p>';
@@ -78,7 +81,7 @@ function lessonReading(i) {
   '</h2><h3>'+escapeText(project[language*2])+'</h3><p>'+escapeText(project[language*2+1])+'</p></section>' : '';
  return {
   content: '<section class="study-outline" aria-label="'+sectionLabel+'"><h2>'+sectionLabel+'</h2><ol>'+links+'</ol></section>'+
-   article+(experiment ? '<section id="part-experiment" tabindex="-1">'+experimentMarkup[experiment][language]+'</section>' : ''),
+   sessionGuide(i)+'<div class="session-details" id="part-details" tabindex="-1">'+article+'</div>'+(experiment ? '<section id="part-experiment" tabindex="-1">'+experimentMarkup[experiment][language]+'</section>' : ''),
   footer: projectBlock+attribution
  };
 }

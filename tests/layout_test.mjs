@@ -47,7 +47,7 @@ try {
         if(getComputedStyle(el).direction !== expected) issues.push((el.id||el.tagName)+' direction');
       }
       for(const el of document.querySelectorAll('.bar,.chapter summary,.btn,.formula,.choice,.sheet,.panel,.study-section,.study-outline,.memory-board,h1')){
-        if(el.scrollWidth > el.clientWidth + 2) issues.push(el.outerHTML.slice(0,70));
+        if(!el.classList.contains('math-display') && el.scrollWidth > el.clientWidth + 2) issues.push(el.outerHTML.slice(0,70));
       }
       return issues;
     },lang);
@@ -62,15 +62,24 @@ try {
     for(const width of [320,390,600,768,1024,1366]){
       await page.setViewportSize({width,height:840});
       const routes=['course','practice','formulas','play','lab/23','progress','quiz/final','lesson0','lesson27'];
-      if(width===320)for(let i=1;i<54;i++)if(i!==27)routes.push('lesson'+i);
+      if(width===320)for(let i=1;i<57;i++)if(i!==27)routes.push('lesson'+i);
       for(const route of routes){
         await go(route);
         if(route==='course')await page.locator('.chapter').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
         await measure(lang,width,route);
+        if(route.startsWith('lesson')){
+          assert.equal(await page.locator('#part-figure').count(),1);
+          assert((await page.locator('#part-walkthrough .step-body').count())>=2);
+        }
       }
     }
     console.log(lang+' layout checks passed');
   }
+  await go('curriculum/8');
+  assert.equal(await page.locator('#unit8 a[href^="#lesson"]').count(),6);
+  await go('lesson31');
+  await page.waitForFunction(()=>document.querySelector('#part-figure img')?.naturalWidth>0);
+  assert((await page.locator('#part-walkthrough math').count())>=1);
   await go('lesson0/example');
   assert.equal(await page.locator('#n').inputValue(),'4');
   assert.equal(await page.locator('#outputs .result').count(),2);

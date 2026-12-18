@@ -150,10 +150,10 @@ teaching.push(...[
       ],
       "body": [
         [
-          "Store (+1,+1,−1) and (−1,−1,+1). The observed pattern (+1,−1,−1) has dot products 1 and −1, so the feedforward outputs are 4 and 2. With inhibition ε = 0.25, update both units by taking their own score minus ε times the other score and clipping at zero. The first round gives 3.5 and 1. The next gives 3.25 and 0. The first prototype wins. With multiple units the suppression uses the sum of all the competing units. Decide what to report for ties."
+          "Store (+1,+1,−1) and (−1,−1,+1). The observed pattern (+1,−1,−1) has dot products 1 and −1, so the feedforward outputs are 4 and 2. With inhibition ε = 0.25, update both units by taking their own score minus ε times the other score and clipping at zero. The first round gives 3.5 and 1. The next gives 3.25 and 0.125. The third gives 3.21875 and 0. The first prototype wins. With multiple units the suppression uses the sum of all the competing units. Decide what to report for ties."
         ],
         [
-          "دو الگوی (۱، ۱، منفی ۱) و (منفی ۱، منفی ۱، ۱) را ذخیره کن. مشاهدهٔ (۱، منفی ۱، منفی ۱) ضرب داخلی ۱ و منفی ۱ می‌دهد، پس خروجی پیش‌خور ۴ و ۲ است. با ضریب مهار ۰٫۲۵، از امتیاز هر واحد یک‌چهارم امتیاز واحد دیگر را کم کن و مقدار را از صفر پایین‌تر نبر. دور اول ۳٫۵ و ۱ و دور بعد ۳٫۲۵ و صفر می‌دهد. الگوی اول برنده است. با بیش از دو واحد، از مجموع امتیاز دیگران استفاده کن. برای حالت تساوی نیز قاعده داشته باش."
+          "دو الگوی (۱، ۱، منفی ۱) و (منفی ۱، منفی ۱، ۱) را ذخیره کن. مشاهدهٔ (۱، منفی ۱، منفی ۱) ضرب داخلی ۱ و منفی ۱ می‌دهد، پس خروجی پیش‌خور ۴ و ۲ است. با ضریب مهار ۰٫۲۵، از امتیاز هر واحد یک‌چهارم امتیاز واحد دیگر را کم کن و مقدار را از صفر پایین‌تر نبر. دور اول ۳٫۵ و ۱ و دور دوم ۳٫۲۵ و ۰٫۱۲۵ و دور سوم ۳٫۲۱۸۷۵ و صفر می‌دهد. الگوی اول برنده است. با بیش از دو واحد، از مجموع امتیاز دیگران استفاده کن. برای حالت تساوی نیز قاعده داشته باش."
         ]
       ],
       "math": [

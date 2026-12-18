@@ -286,3 +286,133 @@ html[dir=rtl] .result{text-align:right}
  .study-outline { padding: 16px }
  .study-section { margin: 22px 0; padding-top: 17px }
 }
+
+/* Lesson readings with a visual explanation and fully worked steps. */
+.session-opening {
+  padding: clamp(18px, 3.4vw, 32px);
+  border: 1px solid var(--rule);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 16px;
+  background: var(--paper);
+  margin-block: 22px 18px;
+}
+.session-opening h2, .session-steps h2 {
+  margin-bottom: 14px;
+}
+.session-opening p, .session-steps p {
+  font-size: clamp(15px, 2.4vw, 17px);
+  line-height: 1.94;
+  margin: 0;
+}
+.session-opening p + p { margin-top: 14px; }
+.session-visual {
+  margin: 18px 0 24px;
+  padding: clamp(12px, 2.2vw, 19px);
+  background: var(--paper);
+  border-radius: 17px;
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+.session-visual img, .session-visual canvas {
+  display: block;
+  background: #fffeff;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.session-visual img { object-fit: contain; max-height: 380px; }
+.session-visual figcaption {
+  font-size: 0.9rem;
+  color: var(--sub);
+  padding: 12px 4px 0;
+  line-height: 1.65;
+}
+.session-legend, .session-flow, .session-steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.session-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 15px;
+  justify-content: center;
+  font-size: .86rem;
+  padding-top: 10px;
+}
+.session-legend li { display: flex; align-items: center; gap: 6px; }
+.session-legend span { width: 10px; height: 10px; border-radius: 50%; background: var(--series); display: inline-block; flex: none; }
+.session-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.session-flow li {
+  flex: 1 1 130px;
+  min-width: 0;
+  background: var(--soft);
+  padding: 12px 10px;
+  text-align: center;
+  border-radius: 11px;
+  display: grid;
+  align-content: center;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.session-flow li span { font-size: .84rem; color: var(--sub); margin-top: 6px; }
+.session-flow li::before {
+  content: counter(list-item);
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: .7rem;
+  font-weight: 700;
+}
+html[dir=rtl] .session-flow li::before { content: counter(list-item, persian); }
+.session-matrix { border-collapse: separate; border-spacing: 5px; width: 100%; text-align: center; font-size: .88rem; }
+.session-matrix :is(th,td) { background: var(--soft); border-radius: 6px; padding: 6px 5px; overflow-wrap: anywhere; }
+.session-matrix td { font-weight: 700; }
+.session-steps {
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  margin-block: 22px 30px;
+  padding: clamp(14px, 3.4vw, 31px);
+  background: var(--paper);
+}
+.session-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.session-steps li + li { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 14px; }
+.step-index {
+  flex: none;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--accent);
+  width: 31px;
+  height: 31px;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.step-body { flex: 1; min-width: 0; }
+.step-body .formula { margin-bottom: 0; }
+.math-display {
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow: auto;
+  max-width: 100%;
+  padding: 12px 10px;
+  border-radius: 10px;
+  scrollbar-width: thin;
+}
+.math-display math {
+  display: block;
+  font-size: clamp(1.05rem, 3.5vw, 1.27rem);
+  margin: 3px auto;
+  min-width: max-content;
+}
+.math-display math + math { margin-top: 10px; }
+@media(max-width: 400px){
+  .session-matrix { font-size: .76rem; border-spacing: 3px; }
+  .session-steps li { gap: 7px; }
+  .step-index { width: 24px; height: 24px; }
+}

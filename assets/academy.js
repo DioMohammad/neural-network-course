@@ -148,7 +148,6 @@ function workshop(i,experimentState){
  const previous=chapterLessons[chapter][position-1];
  const reading=lessonReading(i);
  const labCode=torchLabs[i];
- const summary=(lessonInfo[i].parts.includes(0)||i===4)?l.text:'';
  const caseExample=focusedCases[i]?.[Number(fa)]??examples[i];
  const examplesPanel=l.workedExample
   ? `<section class="sheet" id="part-example" tabindex="-1">
@@ -166,9 +165,9 @@ function workshop(i,experimentState){
  main.innerHTML=`<div class="narrow" data-reading="${i}"><a class="back" href="#curriculum/${chapter}">${icon('back')}
  ${tr('Chapter lessons','درس‌های فصل')}</a>
  <div class="eyebrow">${chapterLabel(chapter)} · ${tr('Lesson '+(position+1)+' of '+chapterSize,'درس '+digits(position+1)+' از '+digits(chapterSize))}</div>
- <h1>${l.title}</h1>${summary?`<p class="lead">${summary}</p>`:''}
+ <h1>${l.title}</h1>
  ${reading.content}
- ${l.formula?`<div class="formula">${l.formula}</div><p class="study-recap">${l.takeaway}</p>`:''}
+ ${l.formula?displayEquation(l.formula)+`<p class="study-recap">${l.takeaway}</p>`:''}
  ${examplesPanel}
  ${labCode?`<details class="extra"><summary>${tr('PyTorch implementation · run locally','پیاده‌سازی با PyTorch روی رایانه')}</summary>
   <p>${tr('Requires a Python environment with PyTorch installed.','برای اجرا، پایتون و کتابخانهٔ PyTorch باید نصب باشند.')}</p>
@@ -194,6 +193,7 @@ function workshop(i,experimentState){
  if(labCode)$('#torch').onclick=()=>download('torch-'+i+'.py',labCode);
  const experiment = $('[data-lab]');
  if(experiment) mountExperiment(experiment,tr,experimentState);
+ drawSessionVisual(i);
 }
 function explain(l,n){
  return '<pre>'+escapeText(code(l,n))+'</pre>'+l.calculate(n).map((v,k)=>l.labels[k]+' = <bdi dir="ltr">'+v+'</bdi>').join(' · ');
@@ -322,10 +322,10 @@ function formulas(){
     if(seen.has(term))return false;
     seen.add(term);
     const section=teaching[source][r.part];
-    const searchText=[l.title,lessons[source].title,titles[chapter],r.title,r.formula,...(section?.title??[])].join(' ');
+    const searchText=[l.title,lessons[source]?.title,titles[chapter],r.title,r.formula,...(section?.title??[])].join(' ');
     return normalize(searchText).includes(q);
    }).map(r=>`<section class="panel"><div class="num">${chapterLabel(chapter)}</div><h3>${r.title}</h3>
-    <div class="formula">${escapeText(r.formula)}</div><a href="#lesson${i}/${r.part}">${tr("Read the explanation","خواندن توضیح")}</a></section>`).join('');
+    ${displayEquation(r.formula)}<a href="#lesson${i}/${r.part}">${tr("Read the explanation","خواندن توضیح")}</a></section>`).join('');
   }).join('')||tr('No matching formulas.','فرمولی با این مشخصات پیدا نشد.');
  }
  $('#find').oninput=show;show();
@@ -513,7 +513,11 @@ $('#theme').onclick=()=>{const t=dark()?'light':'dark';setTheme(t);save('theme',
 $('#menu').onclick=()=>$('#menu').setAttribute('aria-expanded',String($('nav').classList.toggle('open')));
 $('nav').onclick=closeMenu;
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-addEventListener('resize',drawArt);
+addEventListener('resize',()=>{
+ drawArt();
+ const reader=main.querySelector('[data-reading]');
+ if(reader)drawSessionVisual(Number(reader.dataset.reading));
+});
 addEventListener('hashchange',()=>render());
 $('#language').onclick=changeLanguage;
 $('.skip').onclick=e=>{e.preventDefault();main.focus()};
