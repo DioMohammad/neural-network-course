@@ -418,3 +418,12 @@ html[dir=rtl] .session-flow li::before { content: counter(list-item, persian); }
 }
 
 .edge-caption { color: var(--sub); margin: 8px 0 15px; font-size: .85rem; line-height: 1.65; }
+@font-face {
+  font-family: CourseMath;
+  src: url("fonts/CourseMath.woff") format("woff");
+  font-display: swap;
+}
+.math-display math {
+  font-family: CourseMath, math, serif;
+  width: max-content;
+}

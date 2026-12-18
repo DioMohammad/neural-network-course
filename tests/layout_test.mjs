@@ -80,6 +80,18 @@ try {
   await go('lesson31');
   await page.waitForFunction(()=>document.querySelector('#part-figure img')?.naturalWidth>0);
   assert((await page.locator('#part-walkthrough math').count())>=1);
+  const matrix=await page.locator('#part-walkthrough math').first().evaluate(async math=>{
+    await document.fonts.ready;
+    const table=math.querySelector('mtable');
+    const bracket=table?.previousElementSibling;
+    return {
+      font:document.fonts.check('16px CourseMath'),
+      bracket:bracket?.getBoundingClientRect().height,
+      matrix:table?.getBoundingClientRect().height
+    };
+  });
+  assert(matrix.font);
+  assert(matrix.bracket >= matrix.matrix*.75,JSON.stringify(matrix));
   await go('lesson26/figure');
   await page.waitForFunction(()=>document.querySelector('#part-figure img')?.naturalWidth>0);
   assert.equal(await page.locator('#part-figure canvas').count(),1);
